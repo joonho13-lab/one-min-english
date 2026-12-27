@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>1분 영어 읽기</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --primary: #2563eb; --primary-bg: #eff6ff; --border: #e2e8f0; --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 72px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10; background: #1e293b; color: #fff;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    select, button {
+      font-family: inherit; font-size: 0.92rem; border-radius: 10px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); padding: 8px 12px; cursor: pointer;
+    }
+    select { width: 100%; font-weight: 600; margin-bottom: 10px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    .badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 3px 8px;
+      border-radius: 999px; background: var(--primary-bg); color: var(--primary); margin-bottom: 6px;
+    }
+    .title { margin: 4px 0 12px; font-size: 1.25rem; line-height: 1.35; }
+    .passage p { margin: 0 0 12px; font-size: 1.05rem; line-height: 1.75; }
+    .translation {
+      margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+      color: #334155; font-size: 0.95rem;
+    }
+    .translation p { margin: 0 0 10px; }
+    .hidden { display: none !important; }
+    .vocab-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .vocab-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .vocab-word { font-weight: 700; font-size: 1rem; }
+    .vocab-ipa { color: var(--primary); font-family: monospace; font-size: 0.9rem; margin-left: 6px; }
+    .vocab-meaning { margin-top: 4px; font-size: 0.93rem; }
+    .vocab-note { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .star-btn { border: none; background: none; font-size: 1.3rem; padding: 4px; color: #cbd5e1; }
+    .star-btn.saved { color: var(--accent); }
+    .tips ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.92rem; color: #334155; }
+    .tips li { margin-bottom: 6px; }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; height: 58px;
+    }
+    nav.bottom-nav button {
+      flex: 1; border: none; border-radius: 0; font-weight: 600; color: var(--muted);
+    }
+    nav.bottom-nav button.active { color: var(--primary); border-top: 2px solid var(--primary); }
+    .blur-text { filter: blur(6px); user-select: none; transition: filter 0.2s; cursor: pointer; }
+    .blur-text.revealed { filter: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📖 1분 영어 읽기</h1>
+    <span id="timerDisplay" style="font-variant-numeric: tabular-nums; font-weight: 700;">01:00</span>
+  </header>
+
+  <div class="container">
+    <!-- 학습 탭 -->
+    <div id="tab-study">
+      <div class="card">
+        <select id="passageSelect"></select>
+        <div class="toolbar">
+          <button id="timerBtn" class="btn-primary">⏱️ 1분 시작</button>
+          <button id="ttsBtn">🔊 듣기</button>
+          <select id="rateSelect" style="width: auto; margin: 0;">
+            <option value="0.85">0.85x</option>
+            <option value="1.0" selected>1.0x</option>
+            <option value="1.15">1.15x</option>
+          </select>
+          <button id="toggleTransBtn">해석 보기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span id="pCategory" class="badge"></span>
+        <h2 id="pTitle" class="title">불러오는 중...</h2>
+        <div id="pBody" class="passage"></div>
+        <div id="pTrans" class="translation hidden"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 8px; font-size: 1rem;">🔑 주요 단어 및 발음 기호</h3>
+        <div id="vocabList"></div>
+      </div>
+
+      <div class="card tips">
+        <h3 style="margin: 0 0 4px; font-size: 1rem;">🗣️ 소리 내어 읽기 팁</h3>
+        <ul id="tipsList"></ul>
+      </div>
+    </div>
+
+    <!-- 내 단어장 탭 -->
+    <div id="tab-vocab" class="hidden">
+      <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>저장한 단어 (<span id="savedCount">0</span>)</strong>
+        <label style="font-size:0.9rem; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="hideMeaningToggle" /> 뜻 가리기 (탭해서 확인)
+        </label>
+      </div>
+      <div class="card" id="myVocabList"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button id="navStudy" class="active">오늘의 지문</button>
+    <button id="navVocab">내 단어장</button>
+  </nav>
+
+  <script>
+    let passages = [];
+    let currentIdx = 0;
+    let savedVocab = JSON.parse(localStorage.getItem("my_1min_vocab") || "[]");
+    let timerId = null, timeLeft = 60;
+
+    async function init() {
+      try {
+        // 캐시 방지를 위해 타임스탬프 추가
+        const res = await fetch(`./passages.json?t=${Date.now()}`);
+        passages = await res.json();
+        populateSelect();
+        renderPassage(0);
+        renderMyVocab();
+      } catch (e) {
+        document.getElementById("pTitle").textContent = "passages.json을 불러올 수 없습니다.";
+      }
+    }
+
+    function populateSelect() {
+      const sel = document.getElementById("passageSelect");
+      sel.innerHTML = passages.map((p, i) =>
+        `<option value="${i}">Day ${p.day} (${p.date}) - ${p.title}</option>`
+      ).join("");
+      sel.onchange = () => { stopTTS(); resetTimer(); renderPassage(Number(sel.value)); };
+    }
+
+    function renderPassage(idx) {
+      currentIdx = idx;
+      const p = passages[idx];
+      document.getElementById("pCategory").textContent = p.category || "Reading";
+      document.getElementById("pTitle").textContent = p.title;
+      document.getElementById("pBody").innerHTML = p.passage.map(t => `<p>${t}</p>`).join("");
+      document.getElementById("pTrans").innerHTML = p.translation.map(t => `<p>${t}</p>`).join("");
+      document.getElementById("pTrans").classList.add("hidden");
+      document.getElementById("toggleTransBtn").textContent = "해석 보기";
+
+      const vList = document.getElementById("vocabList");
+      vList.innerHTML = p.vocab.map(v => {
+        const isSaved = savedVocab.some(s => s.word === v.word);
+        return `
+          <div class="vocab-item">
+            <div>
+              <span class="vocab-word">${v.word}</span>
+              <span class="vocab-ipa">${v.ipa}</span>
+              <div class="vocab-meaning">${v.meaning}</div>
+              ${v.note ? `<div class="vocab-note">💡 ${v.note}</div>` : ""}
+            </div>
+            <button class="star-btn ${isSaved ? "saved" : ""}" onclick='toggleSave(${JSON.stringify(v).replace(/'/g, "&#39;")})'>★</button>
+          </div>`;
+      }).join("");
+
+      document.getElementById("tipsList").innerHTML = (p.tips || []).map(t => `<li>${t}</li>`).join("");
+    }
+
+    function toggleSave(v) {
+      const idx = savedVocab.findIndex(s => s.word === v.word);
+      if (idx >= 0) savedVocab.splice(idx, 1);
+      else savedVocab.unshift(v);
+      localStorage.setItem("my_1min_vocab", JSON.stringify(savedVocab));
+      renderPassage(currentIdx);
+      renderMyVocab();
+    }
+
+    function renderMyVocab() {
+      const hide = document.getElementById("hideMeaningToggle").checked;
+      document.getElementById("savedCount").textContent = savedVocab.length;
+      const box = document.getElementById("myVocabList");
+      if (!savedVocab.length) {
+        box.innerHTML = `<p style="color:var(--muted); text-align:center; margin:12px 0;">별표(★)를 눌러 단어를 저장해 보세요.</p>`;
+        return;
+      }
+      box.innerHTML = savedVocab.map(v => `
+        <div class="vocab-item">
+          <div>
+            <span class="vocab-word">${v.word}</span>
+            <span class="vocab-ipa">${v.ipa}</span>
+            <div class="vocab-meaning ${hide ? "blur-text" : ""}" onclick="this.classList.toggle('revealed')">${v.meaning}</div>
+          </div>
+          <button class="star-btn saved" onclick='toggleSave(${JSON.stringify(v).replace(/'/g, "&#39;")})'>★</button>
+        </div>`).join("");
+    }
+
+    // 1분 타이머
+    function updateTimerUI() {
+      const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+      const s = String(timeLeft % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+    function resetTimer() {
+      clearInterval(timerId); timerId = null; timeLeft = 60;
+      document.getElementById("timerBtn").textContent = "⏱️ 1분 시작";
+      updateTimerUI();
+    }
+    document.getElementById("timerBtn").onclick = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; document.getElementById("timerBtn").textContent = "⏱️ 계속"; return; }
+      if (timeLeft <= 0) timeLeft = 60;
+      document.getElementById("timerBtn").textContent = "⏸️ 일시정지";
+      timerId = setInterval(() => {
+        timeLeft--; updateTimerUI();
+        if (timeLeft <= 0) { clearInterval(timerId); timerId = null; document.getElementById("timerBtn").textContent = "⏱️ 다시 시작"; }
+      }, 1000);
+    };
+
+    // TTS 발음 듣기
+    function stopTTS() { speechSynthesis.cancel(); document.getElementById("ttsBtn").textContent = "🔊 듣기"; }
+    document.getElementById("ttsBtn").onclick = () => {
+      if (speechSynthesis.speaking) { stopTTS(); return; }
+      const text = passages[currentIdx].title + ". " + passages[currentIdx].passage.join(" ");
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = Number(document.getElementById("rateSelect").value);
+      u.onend = () => { document.getElementById("ttsBtn").textContent = "🔊 듣기"; };
+      document.getElementById("ttsBtn").textContent = "⏹️ 정지";
+      speechSynthesis.speak(u);
+    };
+
+    document.getElementById("toggleTransBtn").onclick = (e) => {
+      const el = document.getElementById("pTrans");
+      const hidden = el.classList.toggle("hidden");
+      e.target.textContent = hidden ? "해석 보기" : "해석 숨기기";
+    };
+
+    document.getElementById("hideMeaningToggle").onchange = renderMyVocab;
+    document.getElementById("navStudy").onclick = () => {
+      document.getElementById("tab-study").classList.remove("hidden");
+      document.getElementById("tab-vocab").classList.add("hidden");
+      document.getElementById("navStudy").classList.add("active");
+      document.getElementById("navVocab").classList.remove("active");
+    };
+    document.getElementById("navVocab").onclick = () => {
+      document.getElementById("tab-study").classList.add("hidden");
+      document.getElementById("tab-vocab").classList.remove("hidden");
+      document.getElementById("navVocab").classList.add("active");
+      document.getElementById("navStudy").classList.remove("active");
+    };
+
+    init();
+  </script>
+</body>
+</html>
