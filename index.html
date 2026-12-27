@@ -72,9 +72,9 @@
     .tips li { margin-bottom: 6px; }
 
     /* 발음 연습 전용 스타일 */
-    .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .sub-tabs { display: flex; gap: 5px; margin-bottom: 14px; }
     .sub-tabs button {
-      flex: 1; padding: 9px 6px; font-size: 0.86rem; font-weight: 600;
+      flex: 1; padding: 9px 4px; font-size: 0.82rem; font-weight: 600; white-space: nowrap;
       background: #e2e8f0; border: none; color: #475569; border-radius: 10px;
     }
     .sub-tabs button.active { background: var(--primary); color: #fff; }
@@ -85,7 +85,7 @@
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .sound-chip {
       background: #fff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 5px 9px;
-      font-size: 0.83rem; font-weight: 600; color: #1e3a8a;
+      font-size: 0.82rem; font-weight: 600; color: #1e3a8a;
     }
     .ipa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
     .ipa-card {
@@ -95,11 +95,12 @@
     .ipa-sym { font-family: monospace; font-size: 1.25rem; font-weight: 700; color: var(--primary); }
     .ipa-label { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
     .pair-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 10px; }
+    .end-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 10px; }
     .pair-opt {
-      padding: 16px 10px; text-align: center; border: 2px solid var(--border); border-radius: 12px; background: #fff;
+      padding: 14px 8px; text-align: center; border: 2px solid var(--border); border-radius: 12px; background: #fff;
     }
-    .pair-opt .w { display: block; font-size: 1.15rem; font-weight: 700; }
-    .pair-opt .i { display: block; font-family: monospace; font-size: 0.88rem; color: var(--primary); margin-top: 2px; }
+    .pair-opt .w { display: block; font-size: 1.1rem; font-weight: 700; }
+    .pair-opt .i { display: block; font-family: monospace; font-size: 0.85rem; color: var(--primary); margin-top: 2px; }
     .pair-opt.correct { border-color: var(--ok); background: var(--ok-bg); }
     .pair-opt.wrong { border-color: var(--err); background: var(--err-bg); }
     .feedback-box {
@@ -115,6 +116,25 @@
     }
     .word-ok { background: var(--ok-bg); color: #166534; padding: 1px 4px; border-radius: 5px; }
     .word-miss { background: var(--err-bg); color: #991b1b; padding: 1px 4px; border-radius: 5px; text-decoration: underline; }
+
+    /* 어미·변형 단어 비교 카드 */
+    .quiz-word-box {
+      text-align: center; padding: 16px 10px; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 12px; margin: 10px 0;
+    }
+    .quiz-word-main { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+    .quiz-word-sub { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+    .morph-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .morph-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .morph-pair { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .morph-pill {
+      flex: 1; min-width: 128px; text-align: left; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 10px; background: #f8fafc;
+    }
+    .morph-pill.changed { background: var(--primary-bg); border-color: #bfdbfe; }
+    .morph-pill .mw { font-weight: 700; font-size: 0.96rem; display: block; }
+    .morph-pill .mi { font-family: monospace; font-size: 0.83rem; color: var(--primary); display: block; }
+    .morph-arrow { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
 
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
@@ -175,9 +195,10 @@
     <!-- 2. 발음 연습 탭 -->
     <div id="tab-pron" class="hidden">
       <div class="sub-tabs">
-        <button class="active" data-sub="guide">기호 가이드</button>
+        <button class="active" data-sub="guide">IPA 기호</button>
+        <button data-sub="forms">어미·변형</button>
         <button data-sub="pairs">구별·연음</button>
-        <button data-sub="speak">말하기 체크</button>
+        <button data-sub="speak">말하기</button>
       </div>
 
       <!-- 2-1. IPA 기호 가이드 -->
@@ -223,7 +244,125 @@
         </div>
       </div>
 
-      <!-- 2-2. 최소대립쌍 퀴즈 & 연음 -->
+      <!-- 2-2. 어미·변형 발음 (신규!) -->
+      <div id="pron-forms" class="hidden">
+        <!-- 규칙 어미 변화 가이드 -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <h3 style="margin: 0; font-size: 1rem;">📐 규칙 어미 발음 3법칙</h3>
+            <div style="display:flex; gap:6px;">
+              <button id="ruleBtnEd" class="btn-sm btn-primary">과거형 -ed</button>
+              <button id="ruleBtnS" class="btn-sm">복수·3인칭 -s</button>
+            </div>
+          </div>
+
+          <div id="rulePanelEd">
+            <div class="rule-box">
+              <strong>① /ɪd/ (음절이 1개 늘어남)</strong> — 끝소리가 <strong>t, d</strong>일 때만!<br />
+              <span style="font-size:0.83rem; color:#334155;">t/d 뒤에 또 t/d를 붙이기 어려워 '이드'로 분리해 읽습니다.</span>
+              <div class="chip-row">
+                <button class="sound-chip" onclick="speakText('wanted', 0.85)">🔊 wanted /ˈwɑːn.tɪd/</button>
+                <button class="sound-chip" onclick="speakText('needed', 0.85)">🔊 needed /ˈniː.dɪd/</button>
+                <button class="sound-chip" onclick="speakText('decided', 0.85)">🔊 decided /dɪˈsaɪ.dɪd/</button>
+              </div>
+            </div>
+            <div class="rule-box">
+              <strong>② /t/ (음절 안 늘어남)</strong> — 무성음(<strong>p, k, f, s, ʃ, tʃ</strong>) 뒤<br />
+              <span style="font-size:0.83rem; color:#334155;">'워크드'(X) → '웍트'(O). 목을 울리지 않고 가볍게 /t/로 끝냅니다.</span>
+              <div class="chip-row">
+                <button class="sound-chip" onclick="speakText('worked', 0.85)">🔊 worked /wɜːrkt/</button>
+                <button class="sound-chip" onclick="speakText('stopped', 0.85)">🔊 stopped /stɑːpt/</button>
+                <button class="sound-chip" onclick="speakText('watched', 0.85)">🔊 watched /wɑːtʃt/</button>
+                <button class="sound-chip" onclick="speakText('laughed', 0.85)">🔊 laughed /læft/</button>
+              </div>
+            </div>
+            <div class="rule-box" style="margin-bottom:0;">
+              <strong>③ /d/ (음절 안 늘어남)</strong> — 유성음(b, g, l, m, n, r, v, z) 및 모든 모음 뒤<br />
+              <span style="font-size:0.83rem; color:#334155;">'플레이드'(O, 1음절). 부드럽게 /d/로 닫습니다.</span>
+              <div class="chip-row">
+                <button class="sound-chip" onclick="speakText('played', 0.85)">🔊 played /pleɪd/</button>
+                <button class="sound-chip" onclick="speakText('lived', 0.85)">🔊 lived /lɪvd/</button>
+                <button class="sound-chip" onclick="speakText('called', 0.85)">🔊 called /kɔːld/</button>
+                <button class="sound-chip" onclick="speakText('moved', 0.85)">🔊 moved /muːvd/</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="rulePanelS" class="hidden">
+            <div class="rule-box">
+              <strong>① /ɪz/ (음절이 1개 늘어남)</strong> — 치찰음(<strong>s, z, ʃ, ʒ, tʃ, dʒ</strong>) 뒤<br />
+              <span style="font-size:0.83rem; color:#334155;">쉬·즈·츠 계열 뒤에는 '이즈' 음절이 추가됩니다.</span>
+              <div class="chip-row">
+                <button class="sound-chip" onclick="speakText('watches', 0.85)">🔊 watches /ˈwɑː.tʃɪz/</button>
+                <button class="sound-chip" onclick="speakText('boxes', 0.85)">🔊 boxes /ˈbɑːk.sɪz/</button>
+                <button class="sound-chip" onclick="speakText('changes', 0.85)">🔊 changes /ˈtʃeɪn.dʒɪz/</button>
+                <button class="sound-chip" onclick="speakText('buses', 0.85)">🔊 buses /ˈbʌs.ɪz/</button>
+              </div>
+            </div>
+            <div class="rule-box">
+              <strong>② /s/ (무성음)</strong> — 무성음(<strong>p, t, k, f, θ</strong>) 뒤<br />
+              <span style="font-size:0.83rem; color:#334155;">목이 울리지 않는 끝소리 뒤에는 날카로운 /s/로 읽습니다.</span>
+              <div class="chip-row">
+                <button class="sound-chip" onclick="speakText('books', 0.85)">🔊 books /bʊks/</button>
+                <button class="sound-chip" onclick="speakText('cups', 0.85)">🔊 cups /kʌps/</button>
+                <button class="sound-chip" onclick="speakText('cats', 0.85)">🔊 cats /kæts/</button>
+                <button class="sound-chip" onclick="speakText('months', 0.85)">🔊 months /mʌnθs/</button>
+              </div>
+            </div>
+            <div class="rule-box" style="margin-bottom:0;">
+              <strong>③ /z/ (유성음)</strong> — 유성음(b, d, g, l, m, n, r, v) 및 모든 모음 뒤<br />
+              <span style="font-size:0.83rem; color:#334155;">영어 복수형/3인칭의 대다수가 /s/가 아닌 목을 울리는 /z/입니다.</span>
+              <div class="chip-row">
+                <button class="sound-chip" onclick="speakText('dogs', 0.85)">🔊 dogs /dɔːɡz/</button>
+                <button class="sound-chip" onclick="speakText('days', 0.85)">🔊 days /deɪz/</button>
+                <button class="sound-chip" onclick="speakText('plans', 0.85)">🔊 plans /plænz/</button>
+                <button class="sound-chip" onclick="speakText('runs', 0.85)">🔊 runs /rʌnz/</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 어미 끝소리 퀴즈 -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin: 0; font-size: 1rem;">🎯 끝소리 판별 퀴즈 (-ed / -s)</h3>
+            <span id="endScore" class="badge" style="margin:0;">정답 0 / 0</span>
+          </div>
+          <div class="toolbar" style="margin-top:8px;">
+            <select id="endModeSelect" style="width:auto; margin:0; flex:1;">
+              <option value="all">전체 혼합 (-ed & -s)</option>
+              <option value="ed">과거형 (-ed)만</option>
+              <option value="s">복수·3인칭 (-s/-es)만</option>
+            </select>
+            <button id="endPlayBtn">🔊 듣기</button>
+            <button id="endNextBtn" class="btn-primary">다음 ➔</button>
+          </div>
+
+          <div class="quiz-word-box">
+            <div id="endQuizWord" class="quiz-word-main">worked</div>
+            <div id="endQuizSub" class="quiz-word-sub">원형: work (일하다)</div>
+          </div>
+
+          <div id="endOptions" class="end-options"></div>
+          <div id="endFeedback" class="feedback-box hidden"></div>
+        </div>
+
+        <!-- 불규칙 및 발음 변형 단어 비교표 -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <h3 style="margin: 0; font-size: 1rem;">🔄 발음이 확 바뀌는 필수 변형 단어</h3>
+            <div style="display:flex; gap:5px;">
+              <button id="morphBtnPast" class="btn-sm btn-primary">과거형</button>
+              <button id="morphBtnPlural" class="btn-sm">복수·3인칭</button>
+              <button id="morphBtnShift" class="btn-sm">강세·모음</button>
+            </div>
+          </div>
+          <p style="margin:0 0 8px; font-size:0.82rem; color:var(--muted);">좌·우 단어 박스를 각각 탭해서 발음 변화를 비교해 보세요.</p>
+          <div id="morphList"></div>
+        </div>
+      </div>
+
+      <!-- 2-3. 최소대립쌍 퀴즈 & 연음 -->
       <div id="pron-pairs" class="hidden">
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -250,7 +389,7 @@
         </div>
       </div>
 
-      <!-- 2-3. 따라 말하기 & 마이크 체크 -->
+      <!-- 2-4. 따라 말하기 & 마이크 체크 -->
       <div id="pron-speak" class="hidden">
         <div class="card">
           <h3 style="margin: 0 0 10px; font-size: 1rem;">🎙️ 따라 말하기 & 발음 인식 체크</h3>
@@ -324,6 +463,75 @@
       ]
     };
 
+    // -ed / -s 끝소리 퀴즈 문제 은행
+    const ENDING_QUIZ = [
+      { word: "worked", base: "work (일하다)", type: "ed", ans: "/t/", ipa: "/wɜːrkt/", reason: "끝소리 /k/가 무성음이므로 /t/로 끝나며 음절이 늘어나지 않습니다." },
+      { word: "stopped", base: "stop (멈추다)", type: "ed", ans: "/t/", ipa: "/stɑːpt/", reason: "끝소리 /p/가 무성음이므로 '스탑트'(/t/)로 짧게 닫습니다." },
+      { word: "watched", base: "watch (보다)", type: "ed", ans: "/t/", ipa: "/wɑːtʃt/", reason: "끝소리 /tʃ/가 무성음이므로 /t/로 발음합니다." },
+      { word: "laughed", base: "laugh (웃다)", type: "ed", ans: "/t/", ipa: "/læft/", reason: "gh는 /f/(무성음) 소리이므로 뒤 -ed는 /t/로 발음합니다." },
+      { word: "passed", base: "pass (통과하다)", type: "ed", ans: "/t/", ipa: "/pæst/", reason: "끝소리 /s/가 무성음이므로 /t/로 발음합니다." },
+      { word: "played", base: "play (놀다)", type: "ed", ans: "/d/", ipa: "/pleɪd/", reason: "모음 /eɪ/로 끝나므로 유성음 /d/로 자연스럽게 닫습니다." },
+      { word: "lived", base: "live (살다)", type: "ed", ans: "/d/", ipa: "/lɪvd/", reason: "끝소리 /v/가 유성음이므로 '리브드'(X) → '리븓'(/d/) 1음절로 읽습니다." },
+      { word: "called", base: "call (부르다)", type: "ed", ans: "/d/", ipa: "/kɔːld/", reason: "끝소리 /l/이 유성음이므로 /d/로 발음합니다." },
+      { word: "cleaned", base: "clean (청소하다)", type: "ed", ans: "/d/", ipa: "/kliːnd/", reason: "끝소리 /n/이 유성음이므로 /d/로 발음합니다." },
+      { word: "wanted", base: "want (원하다)", type: "ed", ans: "/ɪd/", ipa: "/ˈwɑːn.tɪd/", reason: "원형이 /t/로 끝나므로 음절이 1개 늘어나 /ɪd/로 읽습니다." },
+      { word: "needed", base: "need (필요하다)", type: "ed", ans: "/ɪd/", ipa: "/ˈniː.dɪd/", reason: "원형이 /d/로 끝나므로 음절이 1개 늘어나 /ɪd/로 읽습니다." },
+      { word: "decided", base: "decide (결정하다)", type: "ed", ans: "/ɪd/", ipa: "/dɪˈsaɪ.dɪd/", reason: "철자는 e로 끝나지만 실제 끝소리가 /d/이므로 /ɪd/로 읽습니다." },
+      { word: "started", base: "start (시작하다)", type: "ed", ans: "/ɪd/", ipa: "/ˈstɑːr.tɪd/", reason: "원형이 /t/로 끝나므로 /ɪd/로 음절을 붙여 발음합니다." },
+
+      { word: "books", base: "book (책)", type: "s", ans: "/s/", ipa: "/bʊks/", reason: "끝소리 /k/가 무성음이므로 /s/로 발음합니다." },
+      { word: "cups", base: "cup (컵)", type: "s", ans: "/s/", ipa: "/kʌps/", reason: "끝소리 /p/가 무성음이므로 /s/로 발음합니다." },
+      { word: "cats", base: "cat (고양이)", type: "s", ans: "/s/", ipa: "/kæts/", reason: "끝소리 /t/가 무성음이므로 /s/로 발음합니다." },
+      { word: "laughs", base: "laugh (웃다)", type: "s", ans: "/s/", ipa: "/læfs/", reason: "끝소리 /f/가 무성음이므로 /s/로 발음합니다." },
+      { word: "dogs", base: "dog (개)", type: "s", ans: "/z/", ipa: "/dɔːɡz/", reason: "끝소리 /ɡ/가 유성음이므로 목을 울리는 /z/로 발음합니다." },
+      { word: "days", base: "day (날)", type: "s", ans: "/z/", ipa: "/deɪz/", reason: "모음 뒤의 -s는 항상 유성음 /z/로 발음합니다." },
+      { word: "plans", base: "plan (계획)", type: "s", ans: "/z/", ipa: "/plænz/", reason: "끝소리 /n/이 유성음이므로 /z/로 발음합니다." },
+      { word: "runs", base: "run (달리다)", type: "s", ans: "/z/", ipa: "/rʌnz/", reason: "끝소리 /n/이 유성음이므로 /z/로 발음합니다." },
+      { word: "watches", base: "watch (시계/보다)", type: "s", ans: "/ɪz/", ipa: "/ˈwɑː.tʃɪz/", reason: "치찰음 /tʃ/ 뒤이므로 음절이 추가되어 /ɪz/로 읽습니다." },
+      { word: "boxes", base: "box (상자)", type: "s", ans: "/ɪz/", ipa: "/ˈbɑːk.sɪz/", reason: "x(/ks/)의 끝소리가 /s/이므로 /ɪz/로 음절이 늘어납니다." },
+      { word: "changes", base: "change (변화)", type: "s", ans: "/ɪz/", ipa: "/ˈtʃeɪn.dʒɪz/", reason: "치찰음 /dʒ/ 뒤이므로 /ɪz/로 발음합니다." },
+      { word: "buses", base: "bus (버스)", type: "s", ans: "/ɪz/", ipa: "/ˈbʌs.ɪz/", reason: "치찰음 /s/ 뒤이므로 /ɪz/로 발음합니다." },
+      { word: "dishes", base: "dish (접시)", type: "s", ans: "/ɪz/", ipa: "/ˈdɪʃ.ɪz/", reason: "치찰음 /ʃ/ 뒤이므로 /ɪz/로 발음합니다." }
+    ];
+
+    // 불규칙·발음 변화 단어 비교표
+    const MORPH_DATA = {
+      past: [
+        { bW: "read", bI: "/riːd/", cW: "read", cI: "/red/", note: "철자는 똑같지만 과거형·과거분사는 색깔 red처럼 /red/로 발음!" },
+        { bW: "say", bI: "/seɪ/", cW: "said", cI: "/sed/", note: "'세이드'(X) → '세드'(/sed/). 이중모음이 단모음으로 줄어듭니다." },
+        { bW: "hear", bI: "/hɪr/", cW: "heard", cI: "/hɜːrd/", note: "'히어드'(X) → '허드'(/hɜːrd/). bird와 운율이 같습니다." },
+        { bW: "mean", bI: "/miːn/", cW: "meant", cI: "/ment/", note: "'민트'(X) → '멘트'(/ment/). 장모음 /iː/가 짧은 /e/로 바뀝니다." },
+        { bW: "leave", bI: "/liːv/", cW: "left", cI: "/left/", note: "장모음 /iː/ + /v/ → 단모음 /e/ + 무성음 /ft/로 바뀝니다." },
+        { bW: "keep", bI: "/kiːp/", cW: "kept", cI: "/kept/", note: "sleep→slept, feel→felt와 함께 장모음이 /e/로 짧아지는 패턴." },
+        { bW: "choose", bI: "/tʃuːz/", cW: "chose", cI: "/tʃoʊz/", note: "oo(/uː/)가 o(/oʊ/)로 바뀝니다. 끝소리는 둘 다 유성음 /z/." },
+        { bW: "buy", bI: "/baɪ/", cW: "bought", cI: "/bɔːt/", note: "gh는 묵음! bring→brought, think→thought와 같은 /ɔːt/ 패턴." },
+        { bW: "catch", bI: "/kætʃ/", cW: "caught", cI: "/kɔːt/", note: "teach→taught(/tɔːt/)와 함께 턱을 내리는 /ɔːt/ 발음." },
+        { bW: "fly", bI: "/flaɪ/", cW: "flew", cI: "/fluː/", note: "know→knew, grow→grew처럼 끝이 /uː/로 바뀝니다." },
+        { bW: "pay", bI: "/peɪ/", cW: "paid", cI: "/peɪd/", note: "said(/sed/)와 달리 paid는 원래 모음 /eɪ/를 그대로 유지합니다!" },
+        { bW: "eat", bI: "/iːt/", cW: "ate", cI: "/eɪt/", note: "숫자 eight(/eɪt/)와 발음이 완전히 같습니다." }
+      ],
+      plural: [
+        { bW: "woman", bI: "/ˈwʊm.ən/", cW: "women", cI: "/ˈwɪm.ɪn/", note: "최다 실수! 복수형은 뒤(man→men)가 아니라 앞 음절이 '위민'으로 바뀝니다." },
+        { bW: "say", bI: "/seɪ/", cW: "says", cI: "/sez/", note: "3인칭 단수 says는 '세이즈'(X) → '세즈'(/sez/)로 짧게 발음합니다." },
+        { bW: "do", bI: "/duː/", cW: "does", cI: "/dʌz/", note: "3인칭 단수 does는 '두즈'(X) → '더즈'(/dʌz/)로 모음이 바뀝니다." },
+        { bW: "house", bI: "/haʊs/", cW: "houses", cI: "/ˈhaʊ.zɪz/", note: "단수는 무성 /s/지만 복수가 되면 중간 자음이 유성 /z/('하우지즈')로 변합니다!" },
+        { bW: "child", bI: "/tʃaɪld/", cW: "children", cI: "/ˈtʃɪl.drən/", note: "이중모음 /aɪ/(차일드)가 단모음 /ɪ/(칠드런)로 줄어듭니다." },
+        { bW: "knife", bI: "/naɪf/", cW: "knives", cI: "/naɪvz/", note: "f/fe → ves 변화: 무성 /f/가 유성 /v/로 바뀌고 /z/가 붙습니다 (leaf→leaves)." },
+        { bW: "life", bI: "/laɪf/", cW: "lives", cI: "/laɪvz/", note: "명사 복수 lives(/laɪvz/) vs 동사 3인칭 lives(/lɪvz/, 산다) 구분 주의!" },
+        { bW: "mouth", bI: "/maʊθ/", cW: "mouths", cI: "/maʊðz/", note: "무성 /θ/가 복수형에서 유성 /ð/ + /z/로 부드럽게 변합니다 (path→paths)." },
+        { bW: "foot", bI: "/fʊt/", cW: "feet", cI: "/fiːt/", note: "단모음 /ʊ/ → 장모음 /iː/로 모음 자체가 바뀝니다 (tooth→teeth, goose→geese)." },
+        { bW: "crisis", bI: "/ˈkraɪ.sɪs/", cW: "crises", cI: "/ˈkraɪ.siːz/", note: "라틴/그리스계 명사: -is(/ɪs/) → -es(/iːz/) (analysis→analyses)." }
+      ],
+      shift: [
+        { bW: "nation", bI: "/ˈneɪ.ʃən/", cW: "national", cI: "/ˈnæʃ.ə.nəl/", note: "-al이 붙으면서 긴 /eɪ/(네이션)가 짧은 /æ/(내셔널)로 바뀝니다." },
+        { bW: "decide", bI: "/dɪˈsaɪd/", cW: "decision", cI: "/dɪˈsɪʒ.ən/", note: "/aɪ/ → /ɪ/, /d/ → /ʒ/로 모음과 자음이 동시에 바뀝니다." },
+        { bW: "photograph", bI: "/ˈfoʊ.tə.ɡræf/", cW: "photography", cI: "/fəˈtɑː.ɡrə.fi/", note: "강세가 1음절에서 2음절로 이동하며 나머지 모음이 슈와(/ə/)로 약화됩니다." },
+        { bW: "record (명)", bI: "/ˈrek.ərd/", cW: "record (동)", cI: "/rɪˈkɔːrd/", note: "명사는 앞 음절 강세('레커드'), 동사는 뒤 음절 강세('리코드').", bSpeak: "record", cSpeak: "to record" },
+        { bW: "present (명)", bI: "/ˈprez.ənt/", cW: "present (동)", cI: "/prɪˈzent/", note: "명사 '선물·현재'는 앞 강세, 동사 '발표하다'는 뒤 강세.", bSpeak: "a present", cSpeak: "to present" },
+        { bW: "compound (명)", bI: "/ˈkɑːm.paʊnd/", cW: "compound (동)", cI: "/kəmˈpaʊnd/", note: "명사 '화합물'은 앞 강세, 동사 '복리로 쌓이다'는 뒤 강세.", bSpeak: "a compound", cSpeak: "to compound" }
+      ]
+    };
+
     const MINIMAL_PAIRS = [
       { a: { w: "sheep", i: "/ʃiːp/" }, b: { w: "ship", i: "/ʃɪp/" }, tip: "장모음 /iː/(길고 긴장) vs 단모음 /ɪ/(짧고 이완)" },
       { a: { w: "think", i: "/θɪŋk/" }, b: { w: "sink", i: "/sɪŋk/" }, tip: "혀끝을 치아 사이에 대는 /θ/ vs 혀가 안쪽에 있는 /s/" },
@@ -348,11 +556,11 @@
 
     const SPEAK_DRILLS = [
       { text: "Small consistent habits lead to big results.", hint: "슈와(/ə/)와 s/t 끝자음, lead to 연음에 집중하세요." },
+      { text: "She worked late, watched the news, and decided to rest.", hint: "-ed 3종 종합: worked(/t/), watched(/t/), decided(/ɪd/)" },
+      { text: "Those women said they read the books yesterday.", hint: "불규칙 변형 종합: women(/ˈwɪm.ɪn/), said(/sed/), read(/red/), books(/s/)" },
       { text: "I think they arrived on the third Thursday.", hint: "무성 /θ/(think, third, Thursday)와 유성 /ð/(they, the) 구별 훈련" },
       { text: "Please leave the red leather folder on the right.", hint: "R(/r/)과 L(/l/) 발음이 번갈아 나오는 문장입니다." },
-      { text: "Five very fresh apples fell from the basket.", hint: "F(/f/)와 V(/v/) 입모양(윗니+아랫입술) 집중 훈련" },
-      { text: "Can you check it out and get back to me?", hint: "check it out(체키라웃) 연음과 Flap T 연습" },
-      { text: "She really needs a better bottle of water.", hint: "장모음 /iː/(really, needs)와 미국식 Flap T(better, bottle, water)" }
+      { text: "Can you check it out and get back to me?", hint: "check it out(체키라웃) 연음과 Flap T 연습" }
     ];
 
     // ===== PWA 서비스 워커 & 설치 =====
@@ -394,6 +602,8 @@
     // ===== 지문 로드 & 렌더링 =====
     async function init() {
       renderIpaGrid("cons");
+      renderMorphList("past");
+      loadNextEnding();
       renderLinkingList();
       loadNextPair();
       try {
@@ -448,22 +658,10 @@
       populateSpeakSentences();
     }
 
-    function speakVocabFromPassage(i) {
-      const v = passages[currentIdx]?.vocab[i];
-      if (v) speakText(v.word, 0.9);
-    }
-    function toggleSaveFromPassage(i) {
-      const v = passages[currentIdx]?.vocab[i];
-      if (v) toggleSave(v);
-    }
-    function speakSavedVocab(i) {
-      const v = savedVocab[i];
-      if (v) speakText(v.word, 0.9);
-    }
-    function removeSavedVocab(i) {
-      const v = savedVocab[i];
-      if (v) toggleSave(v);
-    }
+    function speakVocabFromPassage(i) { const v = passages[currentIdx]?.vocab[i]; if (v) speakText(v.word, 0.9); }
+    function toggleSaveFromPassage(i) { const v = passages[currentIdx]?.vocab[i]; if (v) toggleSave(v); }
+    function speakSavedVocab(i) { const v = savedVocab[i]; if (v) speakText(v.word, 0.9); }
+    function removeSavedVocab(i) { const v = savedVocab[i]; if (v) toggleSave(v); }
 
     function toggleSave(v) {
       const idx = savedVocab.findIndex(s => s.word === v.word);
@@ -556,7 +754,107 @@
     document.getElementById("ipaFilterCons").onclick = () => renderIpaGrid("cons");
     document.getElementById("ipaFilterVowel").onclick = () => renderIpaGrid("vowel");
 
-    // ===== 발음 탭 2: 최소대립쌍 퀴즈 & 연음 =====
+    // ===== 발음 탭 2: 어미·변형 =====
+    document.getElementById("ruleBtnEd").onclick = () => {
+      document.getElementById("ruleBtnEd").classList.add("btn-primary");
+      document.getElementById("ruleBtnS").classList.remove("btn-primary");
+      document.getElementById("rulePanelEd").classList.remove("hidden");
+      document.getElementById("rulePanelS").classList.add("hidden");
+    };
+    document.getElementById("ruleBtnS").onclick = () => {
+      document.getElementById("ruleBtnS").classList.add("btn-primary");
+      document.getElementById("ruleBtnEd").classList.remove("btn-primary");
+      document.getElementById("rulePanelS").classList.remove("hidden");
+      document.getElementById("rulePanelEd").classList.add("hidden");
+    };
+
+    // -ed / -s 끝소리 퀴즈
+    let currentEndItem = null, endAnswered = false, endCorrectCnt = 0, endTotalCnt = 0;
+
+    function loadNextEnding() {
+      const mode = document.getElementById("endModeSelect").value;
+      const pool = mode === "all" ? ENDING_QUIZ : ENDING_QUIZ.filter(x => x.type === mode);
+      let next = pool[Math.floor(Math.random() * pool.length)];
+      if (currentEndItem && pool.length > 1) {
+        while (next.word === currentEndItem.word) next = pool[Math.floor(Math.random() * pool.length)];
+      }
+      currentEndItem = next;
+      endAnswered = false;
+
+      document.getElementById("endQuizWord").textContent = next.word;
+      document.getElementById("endQuizSub").textContent = `원형: ${next.base} · ${next.type === "ed" ? "과거형 -ed" : "복수/3인칭 -s"}`;
+      document.getElementById("endFeedback").classList.add("hidden");
+
+      const choices = next.type === "ed"
+        ? [{ v: "/t/", sub: "무성음 뒤" }, { v: "/d/", sub: "유성·모음 뒤" }, { v: "/ɪd/", sub: "t/d 뒤(음절+)" }]
+        : [{ v: "/s/", sub: "무성음 뒤" }, { v: "/z/", sub: "유성·모음 뒤" }, { v: "/ɪz/", sub: "치찰음(음절+)" }];
+
+      const optWrap = document.getElementById("endOptions");
+      optWrap.innerHTML = choices.map((c, idx) =>
+        `<button class="pair-opt" data-val="${c.v}" onclick="answerEnding('${c.v}', this)"><span class="w">${c.v}</span><span class="i" style="color:var(--muted);font-family:inherit;font-size:0.75rem;">${c.sub}</span></button>`
+      ).join("");
+    }
+
+    function answerEnding(choice, btnEl) {
+      if (!currentEndItem) return;
+      speakText(currentEndItem.word, 0.85);
+      if (endAnswered) return;
+      endAnswered = true;
+      endTotalCnt++;
+      const isRight = choice === currentEndItem.ans;
+      if (isRight) endCorrectCnt++;
+      document.getElementById("endScore").textContent = `정답 ${endCorrectCnt} / ${endTotalCnt}`;
+
+      document.querySelectorAll("#endOptions button").forEach(b => {
+        if (b.dataset.val === currentEndItem.ans) b.classList.add("correct");
+      });
+      if (!isRight && btnEl) btnEl.classList.add("wrong");
+
+      const fb = document.getElementById("endFeedback");
+      fb.innerHTML = `<strong>${isRight ? "✅ 정답!" : `❌ 정답은 ${currentEndItem.ans} 입니다.`}</strong> (${currentEndItem.word} <span style="font-family:monospace;color:var(--primary);">${currentEndItem.ipa}</span>)<br />💡 ${currentEndItem.reason}`;
+      fb.classList.remove("hidden");
+    }
+
+    document.getElementById("endModeSelect").onchange = loadNextEnding;
+    document.getElementById("endPlayBtn").onclick = () => { if (currentEndItem) speakText(currentEndItem.word, 0.85); };
+    document.getElementById("endNextBtn").onclick = loadNextEnding;
+
+    // 불규칙·변형 단어 비교표
+    let currentMorphCat = "past";
+    function renderMorphList(cat) {
+      currentMorphCat = cat;
+      document.getElementById("morphBtnPast").classList.toggle("btn-primary", cat === "past");
+      document.getElementById("morphBtnPlural").classList.toggle("btn-primary", cat === "plural");
+      document.getElementById("morphBtnShift").classList.toggle("btn-primary", cat === "shift");
+      const items = MORPH_DATA[cat];
+      document.getElementById("morphList").innerHTML = items.map((m, i) => `
+        <div class="morph-item">
+          <div class="morph-pair">
+            <button class="morph-pill" onclick="speakMorph('${cat}', ${i}, 'b')">
+              <span class="mw">🔊 ${m.bW}</span>
+              <span class="mi">${m.bI}</span>
+            </button>
+            <span class="morph-arrow">➔</span>
+            <button class="morph-pill changed" onclick="speakMorph('${cat}', ${i}, 'c')">
+              <span class="mw">🔊 ${m.cW}</span>
+              <span class="mi">${m.cI}</span>
+            </button>
+          </div>
+          <div class="vocab-note" style="margin-top:6px;">💡 ${m.note}</div>
+        </div>
+      `).join("");
+    }
+    function speakMorph(cat, idx, side) {
+      const m = MORPH_DATA[cat]?.[idx];
+      if (!m) return;
+      if (side === "b") speakText(m.bSpeak || m.bW, 0.85);
+      else speakText(m.cSpeak || m.cW, 0.85);
+    }
+    document.getElementById("morphBtnPast").onclick = () => renderMorphList("past");
+    document.getElementById("morphBtnPlural").onclick = () => renderMorphList("plural");
+    document.getElementById("morphBtnShift").onclick = () => renderMorphList("shift");
+
+    // ===== 발음 탭 3: 최소대립쌍 퀴즈 & 연음 =====
     let pairIdx = 0, pairAnswer = "a", pairAnswered = false, pairCorrectCnt = 0, pairTotalCnt = 0;
 
     function loadNextPair() {
@@ -616,7 +914,7 @@
       `).join("");
     }
 
-    // ===== 발음 탭 3: 따라 말하기 & 마이크 인식 =====
+    // ===== 발음 탭 4: 따라 말하기 & 마이크 인식 =====
     let currentSpeakList = [];
     let recognition = null;
     let isListening = false;
@@ -745,6 +1043,7 @@
         const sub = btn.dataset.sub;
         document.querySelectorAll(".sub-tabs button").forEach(b => b.classList.toggle("active", b === btn));
         document.getElementById("pron-guide").classList.toggle("hidden", sub !== "guide");
+        document.getElementById("pron-forms").classList.toggle("hidden", sub !== "forms");
         document.getElementById("pron-pairs").classList.toggle("hidden", sub !== "pairs");
         document.getElementById("pron-speak").classList.toggle("hidden", sub !== "speak");
       };
