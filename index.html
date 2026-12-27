@@ -13,11 +13,12 @@
     :root {
       --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
       --primary: #2563eb; --primary-bg: #eff6ff; --border: #e2e8f0; --accent: #f59e0b;
+      --ok: #16a34a; --ok-bg: #dcfce7; --err: #dc2626; --err-bg: #fee2e2;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 72px;
+      background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 74px;
     }
     header {
       position: sticky; top: 0; z-index: 10; background: #1e293b; color: #fff;
@@ -41,6 +42,8 @@
     select { width: 100%; font-weight: 600; margin-bottom: 10px; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    .btn-sm { padding: 5px 9px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-recording { background: var(--err); color: #fff; border-color: var(--err); font-weight: 700; }
     .badge {
       display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 3px 8px;
       border-radius: 999px; background: var(--primary-bg); color: var(--primary); margin-bottom: 6px;
@@ -54,7 +57,7 @@
     .translation p { margin: 0 0 10px; }
     .hidden { display: none !important; }
     .vocab-item {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
       padding: 12px 0; border-bottom: 1px solid var(--border);
     }
     .vocab-item:last-child { border-bottom: none; padding-bottom: 0; }
@@ -62,16 +65,63 @@
     .vocab-ipa { color: var(--primary); font-family: monospace; font-size: 0.9rem; margin-left: 6px; }
     .vocab-meaning { margin-top: 4px; font-size: 0.93rem; }
     .vocab-note { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .icon-btn { border: none; background: none; font-size: 1.15rem; padding: 4px 6px; cursor: pointer; }
     .star-btn { border: none; background: none; font-size: 1.3rem; padding: 4px; color: #cbd5e1; }
     .star-btn.saved { color: var(--accent); }
     .tips ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.92rem; color: #334155; }
     .tips li { margin-bottom: 6px; }
+
+    /* 발음 연습 전용 스타일 */
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .sub-tabs button {
+      flex: 1; padding: 9px 6px; font-size: 0.86rem; font-weight: 600;
+      background: #e2e8f0; border: none; color: #475569; border-radius: 10px;
+    }
+    .sub-tabs button.active { background: var(--primary); color: #fff; }
+    .rule-box {
+      background: var(--primary-bg); border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 0.9rem;
+    }
+    .rule-box strong { color: #1e40af; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sound-chip {
+      background: #fff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 5px 9px;
+      font-size: 0.83rem; font-weight: 600; color: #1e3a8a;
+    }
+    .ipa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .ipa-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    }
+    .ipa-sym { font-family: monospace; font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+    .ipa-label { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .pair-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 10px; }
+    .pair-opt {
+      padding: 16px 10px; text-align: center; border: 2px solid var(--border); border-radius: 12px; background: #fff;
+    }
+    .pair-opt .w { display: block; font-size: 1.15rem; font-weight: 700; }
+    .pair-opt .i { display: block; font-family: monospace; font-size: 0.88rem; color: var(--primary); margin-top: 2px; }
+    .pair-opt.correct { border-color: var(--ok); background: var(--ok-bg); }
+    .pair-opt.wrong { border-color: var(--err); background: var(--err-bg); }
+    .feedback-box {
+      padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; margin-top: 10px; background: #f1f5f9;
+    }
+    .link-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .link-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .link-phrase { font-weight: 700; font-size: 1rem; }
+    .link-sound { color: var(--primary); font-size: 0.88rem; font-weight: 600; margin-top: 2px; }
+    .speak-target {
+      font-size: 1.1rem; font-weight: 600; line-height: 1.65; padding: 14px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; margin: 10px 0;
+    }
+    .word-ok { background: var(--ok-bg); color: #166534; padding: 1px 4px; border-radius: 5px; }
+    .word-miss { background: var(--err-bg); color: #991b1b; padding: 1px 4px; border-radius: 5px; text-decoration: underline; }
+
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: flex; height: 58px;
+      border-top: 1px solid var(--border); display: flex; height: 58px; z-index: 20;
     }
     nav.bottom-nav button {
-      flex: 1; border: none; border-radius: 0; font-weight: 600; color: var(--muted);
+      flex: 1; border: none; border-radius: 0; font-weight: 600; color: var(--muted); font-size: 0.88rem;
     }
     nav.bottom-nav button.active { color: var(--primary); border-top: 2px solid var(--primary); }
     .blur-text { filter: blur(6px); user-select: none; transition: filter 0.2s; cursor: pointer; }
@@ -88,6 +138,7 @@
   </header>
 
   <div class="container">
+    <!-- 1. 오늘의 지문 탭 -->
     <div id="tab-study">
       <div class="card">
         <select id="passageSelect"></select>
@@ -121,6 +172,109 @@
       </div>
     </div>
 
+    <!-- 2. 발음 연습 탭 -->
+    <div id="tab-pron" class="hidden">
+      <div class="sub-tabs">
+        <button class="active" data-sub="guide">기호 가이드</button>
+        <button data-sub="pairs">구별·연음</button>
+        <button data-sub="speak">말하기 체크</button>
+      </div>
+
+      <!-- 2-1. IPA 기호 가이드 -->
+      <div id="pron-guide">
+        <div class="card">
+          <h3 style="margin: 0 0 10px; font-size: 1rem;">📌 미국식 IPA 읽는 3가지 핵심 원리</h3>
+          <div class="rule-box">
+            <strong>1. 슈와(Schwa, /ə/)</strong><br />
+            영어에서 가장 흔한 약모음입니다. 입과 혀에 힘을 빼고 아주 짧고 흐리게 '어'처럼 소리 냅니다. 강세 없는 모음은 철자와 무관하게 대부분 /ə/로 약화됩니다.
+            <div class="chip-row">
+              <button class="sound-chip" onclick="speakText('consistent', 0.85)">🔊 consistent /kənˈsɪs.tənt/</button>
+              <button class="sound-chip" onclick="speakText('about', 0.85)">🔊 about /əˈbaʊt/</button>
+            </div>
+          </div>
+          <div class="rule-box">
+            <strong>2. 주강세(ˈ)와 부강세(ˌ)</strong><br />
+            위쪽 세로선(<strong>ˈ</strong>) 바로 뒤 음절을 가장 높고 강하게, 아래쪽 세로선(<strong>ˌ</strong>)은 약한 보조 강세로 읽습니다. 강세 위치에 따라 품사가 바뀌기도 합니다.
+            <div class="chip-row">
+              <button class="sound-chip" onclick="speakText('insignificant', 0.85)">🔊 insignificant /ˌɪn.sɪɡˈnɪf.ɪ.kənt/</button>
+              <button class="sound-chip" onclick="speakText('compound', 0.85)">🔊 compound (동사 /kəmˈpaʊnd/)</button>
+            </div>
+          </div>
+          <div class="rule-box" style="margin-bottom:0;">
+            <strong>3. 장모음(ː)과 유성/무성음</strong><br />
+            모음 뒤 콜론(<strong>ː</strong>)은 길게 늘여 읽고, 특수 자음(/θ/, /ð/, /ʃ/, /ʒ/, /ŋ/)은 혀 위치와 목(성대) 울림 여부로 구별합니다.
+            <div class="chip-row">
+              <button class="sound-chip" onclick="speakText('sheep', 0.85)">🔊 sheep /ʃiːp/</button>
+              <button class="sound-chip" onclick="speakText('ship', 0.85)">🔊 ship /ʃɪp/</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 style="margin: 0; font-size: 1rem;">🔤 한국인 필수 발음 기호표</h3>
+            <div style="display:flex; gap:6px;">
+              <button id="ipaFilterCons" class="btn-sm btn-primary">자음</button>
+              <button id="ipaFilterVowel" class="btn-sm">모음</button>
+            </div>
+          </div>
+          <p style="margin:6px 0 0; font-size:0.82rem; color:var(--muted);">단어 버튼을 누르면 원어민 발음이 재생됩니다.</p>
+          <div id="ipaGrid" class="ipa-grid"></div>
+        </div>
+      </div>
+
+      <!-- 2-2. 최소대립쌍 퀴즈 & 연음 -->
+      <div id="pron-pairs" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin: 0; font-size: 1rem;">🎧 비슷한 발음 구별 퀴즈</h3>
+            <span id="pairScore" class="badge" style="margin:0;">정답 0 / 0</span>
+          </div>
+          <p style="margin:6px 0 10px; font-size:0.85rem; color:var(--muted);">소리를 듣고 어떤 단어인지 골라보세요.</p>
+          <div class="toolbar">
+            <button id="pairPlayBtn" class="btn-primary">🔊 문제 듣기</button>
+            <button id="pairSlowBtn">🐢 천천히 (0.75x)</button>
+            <button id="pairNextBtn">다음 문제 ➔</button>
+          </div>
+          <div class="pair-options">
+            <button id="pairOptA" class="pair-opt"><span class="w"></span><span class="i"></span></button>
+            <button id="pairOptB" class="pair-opt"><span class="w"></span><span class="i"></span></button>
+          </div>
+          <div id="pairFeedback" class="feedback-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0 0 6px; font-size: 1rem;">🔗 원어민 연음 & 플랩 T 패턴</h3>
+          <p style="margin:0 0 8px; font-size:0.84rem; color:var(--muted);">단어마다 끊지 않고 이어 읽는 실전 패턴입니다.</p>
+          <div id="linkingList"></div>
+        </div>
+      </div>
+
+      <!-- 2-3. 따라 말하기 & 마이크 체크 -->
+      <div id="pron-speak" class="hidden">
+        <div class="card">
+          <h3 style="margin: 0 0 10px; font-size: 1rem;">🎙️ 따라 말하기 & 발음 인식 체크</h3>
+          <select id="speakSourceSelect">
+            <option value="passage">📖 현재 지문 문장으로 연습</option>
+            <option value="drills">🎯 발음 약점 집중 훈련 문장</option>
+          </select>
+          <select id="speakSentenceSelect"></select>
+
+          <div id="speakTargetText" class="speak-target"></div>
+          <div id="speakTargetHint" style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;"></div>
+
+          <div class="toolbar">
+            <button id="speakSlowBtn">🐢 0.75x 듣기</button>
+            <button id="speakNormBtn">▶️ 1.0x 듣기</button>
+            <button id="micBtn" class="btn-primary">🎙️ 말해서 확인</button>
+          </div>
+          <div id="micStatus" style="margin-top:10px; font-size:0.85rem; color:var(--muted);"></div>
+          <div id="micResultBox" class="feedback-box hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 내 단어장 탭 -->
     <div id="tab-vocab" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
         <strong>저장한 단어 (<span id="savedCount">0</span>)</strong>
@@ -133,8 +287,9 @@
   </div>
 
   <nav class="bottom-nav">
-    <button id="navStudy" class="active">오늘의 지문</button>
-    <button id="navVocab">내 단어장</button>
+    <button id="navStudy" class="active">📖 지문</button>
+    <button id="navPron">🗣️ 발음 연습</button>
+    <button id="navVocab">⭐ 단어장</button>
   </nav>
 
   <script>
@@ -143,23 +298,75 @@
     let savedVocab = JSON.parse(localStorage.getItem("my_1min_vocab") || "[]");
     let timerId = null, timeLeft = 60;
 
-    // PWA Service Worker 등록
+    // ===== 발음 학습 데이터 =====
+    const IPA_DATA = {
+      cons: [
+        { sym: "/θ/", tip: "혀끝을 윗니·아랫니 사이에 살짝 물고 바람만 (무성음)", words: ["think", "breakthrough"] },
+        { sym: "/ð/", tip: "/θ/와 같은 혀 위치에서 목(성대)을 울리며 발음", words: ["this", "rather"] },
+        { sym: "/f/", tip: "윗니로 아랫입술 안쪽을 가볍게 스치며 바람 소리", words: ["coffee", "effective"] },
+        { sym: "/v/", tip: "/f/와 같은 입모양에서 성대를 울려 진동", words: ["very", "intuitive"] },
+        { sym: "/r/", tip: "혀끝이 입천장에 닿지 않게 뒤로 살짝 말며 발음", words: ["right", "routine"] },
+        { sym: "/l/", tip: "혀끝을 윗니 뒤 잇몸에 확실히 붙였다 떼기", words: ["light", "result"] },
+        { sym: "/ʃ/", tip: "입술을 살짝 내밀고 '쉬' 하듯 부드러운 마찰음", words: ["she", "ambitious"] },
+        { sym: "/ʒ/", tip: "/ʃ/ 입모양에서 성대를 울림 (텔레비전 '전' 비슷)", words: ["vision", "decision"] },
+        { sym: "/ŋ/", tip: "혀 뒤쪽을 올려 콧소리로 내는 받침 'ㅇ' 소리", words: ["sing", "exhausting"] }
+      ],
+      vowel: [
+        { sym: "/iː/", tip: "입꼬리를 양옆으로 당겨 길고 또렷하게 '이—'", words: ["sheep", "need"] },
+        { sym: "/ɪ/", tip: "힘을 빼고 짧게 '이'와 '에' 사이 소리", words: ["ship", "stick"] },
+        { sym: "/æ/", tip: "입을 위아래·좌우로 크게 벌려 '애' (턱 내리기)", words: ["bad", "drastic"] },
+        { sym: "/e/", tip: "입을 적당히 벌리고 가볍게 '에'", words: ["bed", "step"] },
+        { sym: "/ʌ/", tip: "입에 힘을 빼고 짧고 탁하게 '어'", words: ["cup", "result"] },
+        { sym: "/ɑː/", tip: "턱을 쭉 내리고 목 안쪽에서 깊게 '아—'", words: ["cop", "calm"] },
+        { sym: "/uː/", tip: "입술을 동그랗게 오므려 길게 '우—'", words: ["fool", "routine"] },
+        { sym: "/ʊ/", tip: "입술에 힘을 덜 주고 짧게 '우'와 '어' 사이", words: ["full", "good"] },
+        { sym: "/ɜːr/", tip: "입술을 살짝 모으고 혀를 뒤로 말며 '얼—'", words: ["work", "first"] }
+      ]
+    };
+
+    const MINIMAL_PAIRS = [
+      { a: { w: "sheep", i: "/ʃiːp/" }, b: { w: "ship", i: "/ʃɪp/" }, tip: "장모음 /iː/(길고 긴장) vs 단모음 /ɪ/(짧고 이완)" },
+      { a: { w: "think", i: "/θɪŋk/" }, b: { w: "sink", i: "/sɪŋk/" }, tip: "혀끝을 치아 사이에 대는 /θ/ vs 혀가 안쪽에 있는 /s/" },
+      { a: { w: "they", i: "/ðeɪ/" }, b: { w: "day", i: "/deɪ/" }, tip: "혀끝을 치아 사이에 대고 울리는 /ð/ vs 잇몸을 치는 /d/" },
+      { a: { w: "rice", i: "/raɪs/" }, b: { w: "lice", i: "/laɪs/" }, tip: "혀가 입천장에 안 닿는 /r/ vs 잇몸에 확실히 닿는 /l/" },
+      { a: { w: "fan", i: "/fæn/" }, b: { w: "pan", i: "/pæn/" }, tip: "윗니+아랫입술 마찰 /f/ vs 두 입술이 붙었다 터지는 /p/" },
+      { a: { w: "vest", i: "/vest/" }, b: { w: "best", i: "/best/" }, tip: "윗니+아랫입술 진동 /v/ vs 두 입술 파열음 /b/" },
+      { a: { w: "bad", i: "/bæd/" }, b: { w: "bed", i: "/bed/" }, tip: "턱을 크게 내리는 /æ/ vs 가볍게 여는 /e/" },
+      { a: { w: "fool", i: "/fuːl/" }, b: { w: "full", i: "/fʊl/" }, tip: "입술을 꽉 모으는 긴 /uː/ vs 힘 뺀 짧은 /ʊ/" },
+      { a: { w: "work", i: "/wɜːrk/" }, b: { w: "walk", i: "/wɔːk/" }, tip: "혀를 마는 /ɜːr/ vs 턱을 내리며 길게 내는 /ɔː/" },
+      { a: { w: "right", i: "/raɪt/" }, b: { w: "light", i: "/laɪt/" }, tip: "입술을 살짝 내밀고 혀를 마는 /r/ vs 혀끝을 잇몸에 붙이는 /l/" }
+    ];
+
+    const LINKING_PATTERNS = [
+      { phrase: "comes to an end", sound: "컴즈 투 언 엔드 → 컴즈투어넨드", note: "자음(n) + 모음(e)이 만나 끊어지지 않고 이어집니다." },
+      { phrase: "adds up to", sound: "애즈 업 투 → 애접투", note: "앞 단어 끝 자음(/z/)이 뒤 모음(up)에 자연스럽게 붙습니다." },
+      { phrase: "check it out", sound: "체크 잇 아웃 → 체키라웃", note: "k+i 연음에 이어 모음 사이 t가 부드러운 'ㄹ'(Flap T)로 바뀝니다." },
+      { phrase: "a bottle of water", sound: "어 바를 러브 워러", note: "미국식 영어에서 모음 사이 t/tt는 혀를 가볍게 튕기는 Flap T로 발음합니다." },
+      { phrase: "Did you get it?", sound: "디쥬 게릿?", note: "d + y가 만나 'ㅈ(/dʒ/)'으로 동화되고, get it은 '게릿'으로 연음됩니다." },
+      { phrase: "I'm going to stick with it.", sound: "아임 거너 스틱 위딧", note: "일상 회화에서 going to는 gonna로, with it은 이어서 발음합니다." }
+    ];
+
+    const SPEAK_DRILLS = [
+      { text: "Small consistent habits lead to big results.", hint: "슈와(/ə/)와 s/t 끝자음, lead to 연음에 집중하세요." },
+      { text: "I think they arrived on the third Thursday.", hint: "무성 /θ/(think, third, Thursday)와 유성 /ð/(they, the) 구별 훈련" },
+      { text: "Please leave the red leather folder on the right.", hint: "R(/r/)과 L(/l/) 발음이 번갈아 나오는 문장입니다." },
+      { text: "Five very fresh apples fell from the basket.", hint: "F(/f/)와 V(/v/) 입모양(윗니+아랫입술) 집중 훈련" },
+      { text: "Can you check it out and get back to me?", hint: "check it out(체키라웃) 연음과 Flap T 연습" },
+      { text: "She really needs a better bottle of water.", hint: "장모음 /iː/(really, needs)와 미국식 Flap T(better, bottle, water)" }
+    ];
+
+    // ===== PWA 서비스 워커 & 설치 =====
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
 
-    // 브라우저 네이티브 설치 프롬프트 연동
     let deferredPrompt = null;
     const installBtn = document.getElementById("installBtn");
-
     window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.classList.remove("hidden");
+      e.preventDefault(); deferredPrompt = e; installBtn.classList.remove("hidden");
     });
-
     installBtn.addEventListener("click", async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
@@ -167,13 +374,28 @@
       if (outcome === "accepted") installBtn.classList.add("hidden");
       deferredPrompt = null;
     });
-
     window.addEventListener("appinstalled", () => {
-      installBtn.classList.add("hidden");
-      deferredPrompt = null;
+      installBtn.classList.add("hidden"); deferredPrompt = null;
     });
 
+    // ===== 공통 TTS 함수 =====
+    function stopTTS() {
+      speechSynthesis.cancel();
+      document.getElementById("ttsBtn").textContent = "🔊 듣기";
+    }
+    function speakText(text, rate = 1.0) {
+      stopTTS();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = rate;
+      speechSynthesis.speak(u);
+    }
+
+    // ===== 지문 로드 & 렌더링 =====
     async function init() {
+      renderIpaGrid("cons");
+      renderLinkingList();
+      loadNextPair();
       try {
         const res = await fetch(`./passages.json?t=${Date.now()}`);
         passages = await res.json();
@@ -182,6 +404,7 @@
         renderMyVocab();
       } catch (e) {
         document.getElementById("pTitle").textContent = "passages.json을 불러올 수 없습니다.";
+        populateSpeakSentences();
       }
     }
 
@@ -204,21 +427,42 @@
       document.getElementById("toggleTransBtn").textContent = "해석 보기";
 
       const vList = document.getElementById("vocabList");
-      vList.innerHTML = p.vocab.map(v => {
+      vList.innerHTML = p.vocab.map((v, i) => {
         const isSaved = savedVocab.some(s => s.word === v.word);
         return `
           <div class="vocab-item">
-            <div>
+            <div style="flex:1;">
               <span class="vocab-word">${v.word}</span>
               <span class="vocab-ipa">${v.ipa}</span>
               <div class="vocab-meaning">${v.meaning}</div>
               ${v.note ? `<div class="vocab-note">💡 ${v.note}</div>` : ""}
             </div>
-            <button class="star-btn ${isSaved ? "saved" : ""}" onclick='toggleSave(${JSON.stringify(v).replace(/'/g, "&#39;")})'>★</button>
+            <div style="display:flex; align-items:center;">
+              <button class="icon-btn" onclick="speakVocabFromPassage(${i})" title="발음 듣기">🔊</button>
+              <button class="star-btn ${isSaved ? "saved" : ""}" onclick="toggleSaveFromPassage(${i})">★</button>
+            </div>
           </div>`;
       }).join("");
 
       document.getElementById("tipsList").innerHTML = (p.tips || []).map(t => `<li>${t}</li>`).join("");
+      populateSpeakSentences();
+    }
+
+    function speakVocabFromPassage(i) {
+      const v = passages[currentIdx]?.vocab[i];
+      if (v) speakText(v.word, 0.9);
+    }
+    function toggleSaveFromPassage(i) {
+      const v = passages[currentIdx]?.vocab[i];
+      if (v) toggleSave(v);
+    }
+    function speakSavedVocab(i) {
+      const v = savedVocab[i];
+      if (v) speakText(v.word, 0.9);
+    }
+    function removeSavedVocab(i) {
+      const v = savedVocab[i];
+      if (v) toggleSave(v);
     }
 
     function toggleSave(v) {
@@ -226,7 +470,7 @@
       if (idx >= 0) savedVocab.splice(idx, 1);
       else savedVocab.unshift(v);
       localStorage.setItem("my_1min_vocab", JSON.stringify(savedVocab));
-      renderPassage(currentIdx);
+      if (passages.length) renderPassage(currentIdx);
       renderMyVocab();
     }
 
@@ -238,17 +482,21 @@
         box.innerHTML = `<p style="color:var(--muted); text-align:center; margin:12px 0;">별표(★)를 눌러 단어를 저장해 보세요.</p>`;
         return;
       }
-      box.innerHTML = savedVocab.map(v => `
+      box.innerHTML = savedVocab.map((v, i) => `
         <div class="vocab-item">
-          <div>
+          <div style="flex:1;">
             <span class="vocab-word">${v.word}</span>
             <span class="vocab-ipa">${v.ipa}</span>
             <div class="vocab-meaning ${hide ? "blur-text" : ""}" onclick="this.classList.toggle('revealed')">${v.meaning}</div>
           </div>
-          <button class="star-btn saved" onclick='toggleSave(${JSON.stringify(v).replace(/'/g, "&#39;")})'>★</button>
+          <div style="display:flex; align-items:center;">
+            <button class="icon-btn" onclick="speakSavedVocab(${i})" title="발음 듣기">🔊</button>
+            <button class="star-btn saved" onclick="removeSavedVocab(${i})">★</button>
+          </div>
         </div>`).join("");
     }
 
+    // ===== 1분 타이머 & 지문 TTS =====
     function updateTimerUI() {
       const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
       const s = String(timeLeft % 60).padStart(2, "0");
@@ -269,9 +517,9 @@
       }, 1000);
     };
 
-    function stopTTS() { speechSynthesis.cancel(); document.getElementById("ttsBtn").textContent = "🔊 듣기"; }
     document.getElementById("ttsBtn").onclick = () => {
       if (speechSynthesis.speaking) { stopTTS(); return; }
+      if (!passages.length) return;
       const text = passages[currentIdx].title + ". " + passages[currentIdx].passage.join(" ");
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-US";
@@ -286,20 +534,221 @@
       const hidden = el.classList.toggle("hidden");
       e.target.textContent = hidden ? "해석 보기" : "해석 숨기기";
     };
-
     document.getElementById("hideMeaningToggle").onchange = renderMyVocab;
-    document.getElementById("navStudy").onclick = () => {
-      document.getElementById("tab-study").classList.remove("hidden");
-      document.getElementById("tab-vocab").classList.add("hidden");
-      document.getElementById("navStudy").classList.add("active");
-      document.getElementById("navVocab").classList.remove("active");
+
+    // ===== 발음 탭 1: IPA 기호표 =====
+    function renderIpaGrid(type) {
+      document.getElementById("ipaFilterCons").classList.toggle("btn-primary", type === "cons");
+      document.getElementById("ipaFilterVowel").classList.toggle("btn-primary", type === "vowel");
+      const grid = document.getElementById("ipaGrid");
+      grid.innerHTML = IPA_DATA[type].map(item => `
+        <div class="ipa-card">
+          <div>
+            <div class="ipa-sym">${item.sym}</div>
+            <div class="ipa-label">${item.tip}</div>
+          </div>
+          <div class="chip-row" style="margin-top:4px;">
+            ${item.words.map(w => `<button class="sound-chip" onclick="speakText('${w}', 0.85)">🔊 ${w}</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("ipaFilterCons").onclick = () => renderIpaGrid("cons");
+    document.getElementById("ipaFilterVowel").onclick = () => renderIpaGrid("vowel");
+
+    // ===== 발음 탭 2: 최소대립쌍 퀴즈 & 연음 =====
+    let pairIdx = 0, pairAnswer = "a", pairAnswered = false, pairCorrectCnt = 0, pairTotalCnt = 0;
+
+    function loadNextPair() {
+      pairIdx = Math.floor(Math.random() * MINIMAL_PAIRS.length);
+      pairAnswer = Math.random() < 0.5 ? "a" : "b";
+      pairAnswered = false;
+      const p = MINIMAL_PAIRS[pairIdx];
+      const optA = document.getElementById("pairOptA");
+      const optB = document.getElementById("pairOptB");
+      optA.className = "pair-opt"; optB.className = "pair-opt";
+      optA.querySelector(".w").textContent = p.a.w; optA.querySelector(".i").textContent = p.a.i;
+      optB.querySelector(".w").textContent = p.b.w; optB.querySelector(".i").textContent = p.b.i;
+      document.getElementById("pairFeedback").classList.add("hidden");
+    }
+
+    function playCurrentPair(rate) {
+      const p = MINIMAL_PAIRS[pairIdx];
+      speakText(p[pairAnswer].w, rate);
+    }
+
+    function answerPair(choice) {
+      const p = MINIMAL_PAIRS[pairIdx];
+      if (pairAnswered) { speakText(p[choice].w, 0.85); return; }
+      pairAnswered = true;
+      pairTotalCnt++;
+      const isRight = choice === pairAnswer;
+      if (isRight) pairCorrectCnt++;
+      document.getElementById("pairScore").textContent = `정답 ${pairCorrectCnt} / ${pairTotalCnt}`;
+
+      document.getElementById(pairAnswer === "a" ? "pairOptA" : "pairOptB").classList.add("correct");
+      if (!isRight) document.getElementById(choice === "a" ? "pairOptA" : "pairOptB").classList.add("wrong");
+
+      const fb = document.getElementById("pairFeedback");
+      fb.innerHTML = `<strong>${isRight ? "✅ 정답입니다!" : `❌ 정답은 "${p[pairAnswer].w}" 입니다.`}</strong><br />💡 ${p.tip}<br /><span style="font-size:0.8rem;color:var(--muted);">* 위 단어 버튼을 다시 눌러 두 소리를 비교해 보세요.</span>`;
+      fb.classList.remove("hidden");
+    }
+
+    document.getElementById("pairPlayBtn").onclick = () => playCurrentPair(0.95);
+    document.getElementById("pairSlowBtn").onclick = () => playCurrentPair(0.75);
+    document.getElementById("pairNextBtn").onclick = () => { loadNextPair(); playCurrentPair(0.95); };
+    document.getElementById("pairOptA").onclick = () => answerPair("a");
+    document.getElementById("pairOptB").onclick = () => answerPair("b");
+
+    function renderLinkingList() {
+      document.getElementById("linkingList").innerHTML = LINKING_PATTERNS.map((item, i) => `
+        <div class="link-item">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="link-phrase">${item.phrase}</span>
+            <div style="display:flex; gap:4px;">
+              <button class="btn-sm" onclick="speakText(LINKING_PATTERNS[${i}].phrase, 0.72)">🐢 0.75x</button>
+              <button class="btn-sm" onclick="speakText(LINKING_PATTERNS[${i}].phrase, 1.0)">▶️ 1.0x</button>
+            </div>
+          </div>
+          <div class="link-sound">👉 ${item.sound}</div>
+          <div class="vocab-note">${item.note}</div>
+        </div>
+      `).join("");
+    }
+
+    // ===== 발음 탭 3: 따라 말하기 & 마이크 인식 =====
+    let currentSpeakList = [];
+    let recognition = null;
+    let isListening = false;
+
+    function populateSpeakSentences() {
+      const source = document.getElementById("speakSourceSelect").value;
+      const sel = document.getElementById("speakSentenceSelect");
+      if (source === "passage" && passages.length) {
+        const raw = passages[currentIdx].passage.join(" ");
+        const sents = raw.match(/[^.!?]+[.!?]+/g) || [raw];
+        currentSpeakList = sents.map((s, idx) => ({
+          text: s.trim(),
+          hint: `Day ${passages[currentIdx].day} 문장 ${idx + 1} — 강세와 연음을 살려 한 호흡으로 읽어보세요.`
+        }));
+      } else {
+        currentSpeakList = SPEAK_DRILLS;
+      }
+      sel.innerHTML = currentSpeakList.map((s, i) =>
+        `<option value="${i}">${i + 1}. ${s.text.slice(0, 42)}${s.text.length > 42 ? "..." : ""}</option>`
+      ).join("");
+      renderSpeakTarget();
+    }
+
+    function renderSpeakTarget() {
+      const idx = Number(document.getElementById("speakSentenceSelect").value || 0);
+      const item = currentSpeakList[idx];
+      if (!item) return;
+      document.getElementById("speakTargetText").textContent = item.text;
+      document.getElementById("speakTargetHint").textContent = "💡 " + item.hint;
+      document.getElementById("micResultBox").classList.add("hidden");
+      document.getElementById("micStatus").textContent = "";
+    }
+
+    document.getElementById("speakSourceSelect").onchange = populateSpeakSentences;
+    document.getElementById("speakSentenceSelect").onchange = renderSpeakTarget;
+    document.getElementById("speakSlowBtn").onclick = () => {
+      const item = currentSpeakList[Number(document.getElementById("speakSentenceSelect").value || 0)];
+      if (item) speakText(item.text, 0.75);
     };
-    document.getElementById("navVocab").onclick = () => {
-      document.getElementById("tab-study").classList.add("hidden");
-      document.getElementById("tab-vocab").classList.remove("hidden");
-      document.getElementById("navVocab").classList.add("active");
-      document.getElementById("navStudy").classList.remove("active");
+    document.getElementById("speakNormBtn").onclick = () => {
+      const item = currentSpeakList[Number(document.getElementById("speakSentenceSelect").value || 0)];
+      if (item) speakText(item.text, 1.0);
     };
+
+    function evaluateSpeech(target, spoken) {
+      const norm = (str) => str.toLowerCase().replace(/[^a-z0-9'\s]/g, "").split(/\s+/).filter(Boolean);
+      const targetWords = target.split(/\s+/);
+      const spokenSet = new Set(norm(spoken));
+      let matched = 0;
+      const html = targetWords.map(w => {
+        const clean = w.toLowerCase().replace(/[^a-z0-9']/g, "");
+        if (clean && spokenSet.has(clean)) { matched++; return `<span class="word-ok">${w}</span>`; }
+        return `<span class="word-miss">${w}</span>`;
+      }).join(" ");
+      const pct = targetWords.length ? Math.round((matched / targetWords.length) * 100) : 0;
+      const box = document.getElementById("micResultBox");
+      box.innerHTML = `
+        <div style="margin-bottom:6px;"><strong>일치율: ${pct}%</strong> (${matched}/${targetWords.length} 단어 인식)</div>
+        <div style="margin-bottom:8px; line-height:1.8;">${html}</div>
+        <div style="font-size:0.83rem; color:var(--muted);">🎙️ 인식된 내용: "${spoken}"</div>
+      `;
+      box.classList.remove("hidden");
+    }
+
+    document.getElementById("micBtn").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById("micStatus");
+      const btn = document.getElementById("micBtn");
+
+      if (!SR) {
+        statusEl.textContent = "⚠️ 이 브라우저는 마이크 음성 인식을 지원하지 않습니다. 안드로이드 Chrome을 사용하거나 위 듣기 버튼으로 쉐도잉 연습을 진행해 주세요.";
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      stopTTS();
+      recognition = new SR();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        btn.textContent = "⏹️ 듣는 중... (탭해 중지)";
+        btn.className = "btn-recording";
+        statusEl.textContent = "🎤 위 문장을 또박또박 소리 내어 읽어주세요.";
+      };
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        const item = currentSpeakList[Number(document.getElementById("speakSentenceSelect").value || 0)];
+        if (item) evaluateSpeech(item.text, spoken);
+        statusEl.textContent = "✅ 인식이 완료되었습니다.";
+      };
+      recognition.onerror = (e) => {
+        if (e.error === "not-allowed") statusEl.textContent = "⚠️ 마이크 권한이 거부되었습니다. 브라우저 설정에서 마이크를 허용해 주세요.";
+        else if (e.error === "no-speech") statusEl.textContent = "⚠️ 음성이 감지되지 않았습니다. 다시 눌러 말씀해 주세요.";
+        else statusEl.textContent = `⚠️ 음성 인식 오류(${e.error}). 잠시 후 다시 시도해 주세요.`;
+      };
+      recognition.onend = () => {
+        isListening = false;
+        btn.textContent = "🎙️ 말해서 확인";
+        btn.className = "btn-primary";
+      };
+      recognition.start();
+    };
+
+    // ===== 내비게이션 전환 =====
+    function switchMainTab(tab) {
+      stopTTS();
+      document.getElementById("tab-study").classList.toggle("hidden", tab !== "study");
+      document.getElementById("tab-pron").classList.toggle("hidden", tab !== "pron");
+      document.getElementById("tab-vocab").classList.toggle("hidden", tab !== "vocab");
+      document.getElementById("navStudy").classList.toggle("active", tab === "study");
+      document.getElementById("navPron").classList.toggle("active", tab === "pron");
+      document.getElementById("navVocab").classList.toggle("active", tab === "vocab");
+    }
+    document.getElementById("navStudy").onclick = () => switchMainTab("study");
+    document.getElementById("navPron").onclick = () => switchMainTab("pron");
+    document.getElementById("navVocab").onclick = () => switchMainTab("vocab");
+
+    document.querySelectorAll(".sub-tabs button").forEach(btn => {
+      btn.onclick = () => {
+        const sub = btn.dataset.sub;
+        document.querySelectorAll(".sub-tabs button").forEach(b => b.classList.toggle("active", b === btn));
+        document.getElementById("pron-guide").classList.toggle("hidden", sub !== "guide");
+        document.getElementById("pron-pairs").classList.toggle("hidden", sub !== "pairs");
+        document.getElementById("pron-speak").classList.toggle("hidden", sub !== "speak");
+      };
+    });
 
     init();
   </script>
