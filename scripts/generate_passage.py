@@ -55,15 +55,13 @@ Requirements:
 - Ensure "passage" and "translation" have the exact same number of paragraphs (3).
 """
 
-url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={API_KEY}"
+url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={API_KEY}"
 payload = {
     "contents": [{"parts": [{"text": prompt}]}],
     "generationConfig": {
-        "responseMimeType": "application/json",
-        "temperature": 0.8
+        "responseMimeType": "application/json"
     }
 }
-
 req = urllib.request.Request(
     url,
     data=json.dumps(payload).encode("utf-8"),
