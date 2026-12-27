@@ -1,5 +1,69 @@
 [
   {
+    "category": "Technology/AI",
+    "title": "Collaborating with AI in the Modern Workplace",
+    "passage": [
+      "Artificial intelligence has swiftly evolved from a futuristic concept into an everyday workplace tool. Rather than replacing human workers entirely, AI is increasingly acting as a collaborative partner. It handles repetitive administrative tasks, allowing professionals to focus their energy on high-level strategic thinking and creative problem-solving.",
+      "However, successfully integrating AI into your daily routine requires intentional effort. You must learn how to craft precise prompts and critically evaluate the generated outputs rather than accepting them blindly. Developing this digital literacy ensures you remain in the driver's seat of your career.",
+      "Ultimately, the goal is not to compete with machines, but to complement them. By embracing these technological advancements with an open and adaptable mindset, you can significantly boost your efficiency and stay competitive in a rapidly shifting job market."
+    ],
+    "translation": [
+      "인공지능은 공상과학 같은 개념에서 일상의 직장 도구로 빠르게 진화했습니다. AI는 인간 근로자를 완전히 대체하기보다는 점점 더 협업 파트너의 역할을 하고 있습니다. 반복적인 행정 업무를 처리해 주어, 직장인들이 고차원적인 전략적 사고와 창의적인 문제 해결에 에너지를 집중할 수 있게 해줍니다.",
+      "하지만 AI를 일상 업무에 성공적으로 통합하려면 의도적인 노력이 필요합니다. 생성된 결과물을 맹목적으로 수용하기보다는, 정확한 프롬프트를 작성하고 결과물을 비판적으로 평가하는 법을 배워야 합니다. 이러한 디지털 리터러시를 기르는 것은 커리어의 주도권을 유지하도록 보장해 줍니다.",
+      "결국 목표는 기계와 경쟁하는 것이 아니라 상호 보완하는 것입니다. 개방적이고 유연한 사고방식으로 이러한 기술적 진보를 수용함으로써, 급변하는 고용 시장에서 효율성을 크게 높이고 경쟁력을 유지할 수 있습니다."
+    ],
+    "vocab": [
+      {
+        "word": "evolve",
+        "ipa": "/ɪˈvɑːlv/",
+        "meaning": "진화하다, 발전하다",
+        "note": "두 번째 음절 /vɑːlv/에 강세가 들어갑니다."
+      },
+      {
+        "word": "collaborative",
+        "ipa": "/kəˈlæb.ə.rə.tɪv/",
+        "meaning": "협력적인",
+        "note": "lab 음절에 강세를 두고 자연스럽게 연음합니다."
+      },
+      {
+        "word": "integrate",
+        "ipa": "/ˈɪn.tə.ɡreɪt/",
+        "meaning": "통합하다, 채택하다",
+        "note": "첫 번째 음절 /ˈɪn/에 강세가 있습니다."
+      },
+      {
+        "word": "prompt",
+        "ipa": "/prɑːmpt/",
+        "meaning": "명령어, (AI에게 주는) 지시문",
+        "note": "끝소리 t를 부드럽게 발음합니다."
+      },
+      {
+        "word": "literacy",
+        "ipa": "/ˈlɪt̬.ɚ.ə.si/",
+        "meaning": "능력, 소양, 읽고 쓰는 능력",
+        "note": "t가 미국 영어에서 부드러운 d 발음(Flap t)으로 납니다."
+      },
+      {
+        "word": "complement",
+        "ipa": "/ˈkɑːm.plə.ment/",
+        "meaning": "보완하다",
+        "note": "명사형 complement와 발음이 유사하나 동사로 쓰일 때 강세에 주의합니다."
+      },
+      {
+        "word": "adaptable",
+        "ipa": "/əˈdæp.tə.bəl/",
+        "meaning": "적응성이 있는, 융통성 있는",
+        "note": "dap 음절에 강세를 주어 힘주어 읽습니다."
+      }
+    ],
+    "tips": [
+      "단어와 단어가 만나는 곳(예: 'act as', 'focus their')에서 소리를 끊지 말고 자연스럽게 연음(linking)하여 읽어보세요.",
+      "문장의 핵심 의미를 담고 있는 중요 단어(collaborative, strategic, digital literacy)에 강세를 주어 말의 억양에 리듬감을 살려보세요."
+    ],
+    "day": 3,
+    "date": "2026-12-28"
+  },
+  {
     "category": "Workplace",
     "title": "Mastering the Art of Constructive Feedback",
     "passage": [
