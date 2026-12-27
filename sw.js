@@ -1,4 +1,4 @@
-const CACHE_NAME = "one-min-english-v1";
+const CACHE_NAME = "one-min-english-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
