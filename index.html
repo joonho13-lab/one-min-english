@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#1e293b" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>1분 영어 읽기</title>
   <style>
     :root {
@@ -18,9 +21,14 @@
     }
     header {
       position: sticky; top: 0; z-index: 10; background: #1e293b; color: #fff;
-      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .install-btn {
+      background: var(--accent); color: #0f172a; border: none; border-radius: 8px;
+      padding: 5px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
     .container { max-width: 680px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -73,11 +81,13 @@
 <body>
   <header>
     <h1>📖 1분 영어 읽기</h1>
-    <span id="timerDisplay" style="font-variant-numeric: tabular-nums; font-weight: 700;">01:00</span>
+    <div class="header-right">
+      <button id="installBtn" class="install-btn hidden">📲 설치</button>
+      <span id="timerDisplay" style="font-variant-numeric: tabular-nums; font-weight: 700;">01:00</span>
+    </div>
   </header>
 
   <div class="container">
-    <!-- 학습 탭 -->
     <div id="tab-study">
       <div class="card">
         <select id="passageSelect"></select>
@@ -111,7 +121,6 @@
       </div>
     </div>
 
-    <!-- 내 단어장 탭 -->
     <div id="tab-vocab" class="hidden">
       <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
         <strong>저장한 단어 (<span id="savedCount">0</span>)</strong>
@@ -134,9 +143,38 @@
     let savedVocab = JSON.parse(localStorage.getItem("my_1min_vocab") || "[]");
     let timerId = null, timeLeft = 60;
 
+    // PWA Service Worker 등록
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // 브라우저 네이티브 설치 프롬프트 연동
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove("hidden");
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") installBtn.classList.add("hidden");
+      deferredPrompt = null;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installBtn.classList.add("hidden");
+      deferredPrompt = null;
+    });
+
     async function init() {
       try {
-        // 캐시 방지를 위해 타임스탬프 추가
         const res = await fetch(`./passages.json?t=${Date.now()}`);
         passages = await res.json();
         populateSelect();
@@ -211,7 +249,6 @@
         </div>`).join("");
     }
 
-    // 1분 타이머
     function updateTimerUI() {
       const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
       const s = String(timeLeft % 60).padStart(2, "0");
@@ -232,7 +269,6 @@
       }, 1000);
     };
 
-    // TTS 발음 듣기
     function stopTTS() { speechSynthesis.cancel(); document.getElementById("ttsBtn").textContent = "🔊 듣기"; }
     document.getElementById("ttsBtn").onclick = () => {
       if (speechSynthesis.speaking) { stopTTS(); return; }
