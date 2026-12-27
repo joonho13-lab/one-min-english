@@ -1,5 +1,69 @@
 [
   {
+    "category": "Workplace",
+    "title": "Mastering the Art of Constructive Feedback",
+    "passage": [
+      "In any professional environment, giving and receiving feedback is an essential part of continuous growth. However, many people dread performance reviews because they fear harsh criticism. Shifting our perspective can transform this anxiety into a valuable opportunity for improvement.",
+      "When delivering feedback, clarity and empathy are crucial. Instead of focusing on personal flaws, effective communicators address specific behaviors and their practical impact. This objective approach prevents defensiveness and keeps the conversation constructive and goal-oriented.",
+      "On the receiving end, listening without immediate interruption allows us to fully absorb the message. By treating constructive input as a roadmap rather than a personal attack, we build stronger trust with our colleagues and accelerate our career development."
+    ],
+    "translation": [
+      "어떤 직장 환경에서든 피드백을 주고받는 것은 지속적인 성장의 필수적인 부분입니다. 하지만 많은 사람들은 혹독한 비판을 두려워하기 때문에 성과 평가를 두려워합니다. 관점을 바꾸면 이러한 불안을 개선을 위한 귀중한 기회로 바꿀 수 있습니다.",
+      "피드백을 전달할 때 명확성과 공감대는 매우 중요합니다. 개인적인 결점을 지적하는 대신, 효과적인 소통가들은 구체적인 행동과 그것이 미치는 실질적인 영향에 주목합니다. 이러한 객관적인 접근은 방어적인 태도를 예방하고 대화를 건설적이며 목표 지향적으로 유지해 줍니다.",
+      "피드백을 받는 입장에서는 즉시 말을 끊지 않고 경청함으로써 메시지를 온전히 이해할 수 있습니다. 건설적인 의견을 인신공격이 아닌 나침반으로 대할 때, 우리는 동료들과 더 강한 신뢰를 구축하고 경력 개발을 가속화할 수 있습니다."
+    ],
+    "vocab": [
+      {
+        "word": "constructive",
+        "ipa": "/kənˈstrʌk.tɪv/",
+        "meaning": "건설적인",
+        "note": "두 번째 음절에 강세를 두어 발음합니다."
+      },
+      {
+        "word": "dread",
+        "ipa": "/drɛd/",
+        "meaning": "1. 몹시 무서워하다 2. 두려워하다",
+        "note": "짧고 강하게 발음하며 단모음 /ɛ/에 주의하세요."
+      },
+      {
+        "word": "flaw",
+        "ipa": "/flɔ/",
+        "meaning": "결점, 결함",
+        "note": "입술을 둥글게 모으며 /ɔ/ 발음을 냅니다."
+      },
+      {
+        "word": "objective",
+        "ipa": "/əbˈdʒɛk.tɪv/",
+        "meaning": "객관적인",
+        "note": "두 번째 음절의 'j' 소리에 강세를 줍니다."
+      },
+      {
+        "word": "defensiveness",
+        "ipa": "/dɪˈfɛn.sɪv.nəs/",
+        "meaning": "방어적인 태도",
+        "note": "음절이 길므로 리듬감을 살려 읽습니다."
+      },
+      {
+        "word": "interruption",
+        "ipa": "/ˌɪn.təˈrʌp.ʃən/",
+        "meaning": "방해, 가로막기",
+        "note": "세 번째 음절에 주 강세가 있습니다."
+      },
+      {
+        "word": "accelerate",
+        "ipa": "/ækˈsɛl.ə.reɪt/",
+        "meaning": "가속화하다",
+        "note": "두 번째 음절에 강세를 두고 정확하게 발음합니다."
+      }
+    ],
+    "tips": [
+      "문장 속에서 의미가 통하는 단위(구)별로 끊어 읽고, 중요한 내용어(flaws, objective, trust 등)에 강세를 주어 전달력을 높이세요.",
+      "However, Instead of, On the receiving end 같은 전환 어구 뒤에서는 잠깐 숨을 고르며 청자가 다음 내용을 예상할 수 있도록 여유를 두세요."
+    ],
+    "day": 2,
+    "date": "2026-12-27"
+  },
+  {
     "day": 1,
     "date": "2026-12-26",
     "category": "Habits",
@@ -15,12 +79,42 @@
       "성공은 단 한 번의 거대한 돌파구로 이루어지는 경우가 드뭅니다. 오히려 매일 빠짐없이 실행하고, 작은 개선들이 시간에 따라 복리로 쌓이게 두는 것에 달려 있습니다."
     ],
     "vocab": [
-      { "word": "ambitious", "ipa": "/æmˈbɪʃ.əs/", "meaning": "야심 찬, 의욕적인", "note": "두 번째 음절 bi에 강세" },
-      { "word": "drastic", "ipa": "/ˈdræs.tɪk/", "meaning": "급격한, 과감한", "note": "첫 음절 dras에 강세" },
-      { "word": "consistent", "ipa": "/kənˈsɪs.tənt/", "meaning": "꾸준한, 일관된", "note": "두 번째 음절 sis에 강세" },
-      { "word": "barrier to entry", "ipa": "/ˈbær.i.ər tuː ˈen.tri/", "meaning": "진입 장벽", "note": "비즈니스·일상 모두 자주 쓰임" },
-      { "word": "stick with", "ipa": "/stɪk wɪð/", "meaning": "~을 꾸준히 계속하다", "note": "중도 포기하지 않고 유지" },
-      { "word": "compound", "ipa": "/kəmˈpaʊnd/", "meaning": "(동사) 복리로 쌓이다", "note": "동사는 뒤(-pound)에 강세" }
+      {
+        "word": "ambitious",
+        "ipa": "/æmˈbɪʃ.əs/",
+        "meaning": "야심 찬, 의욕적인",
+        "note": "두 번째 음절 bi에 강세"
+      },
+      {
+        "word": "drastic",
+        "ipa": "/ˈdræs.tɪk/",
+        "meaning": "급격한, 과감한",
+        "note": "첫 음절 dras에 강세"
+      },
+      {
+        "word": "consistent",
+        "ipa": "/kənˈsɪs.tənt/",
+        "meaning": "꾸준한, 일관된",
+        "note": "두 번째 음절 sis에 강세"
+      },
+      {
+        "word": "barrier to entry",
+        "ipa": "/ˈbær.i.ər tuː ˈen.tri/",
+        "meaning": "진입 장벽",
+        "note": "비즈니스·일상 모두 자주 쓰임"
+      },
+      {
+        "word": "stick with",
+        "ipa": "/stɪk wɪð/",
+        "meaning": "~을 꾸준히 계속하다",
+        "note": "중도 포기하지 않고 유지"
+      },
+      {
+        "word": "compound",
+        "ipa": "/kəmˈpaʊnd/",
+        "meaning": "(동사) 복리로 쌓이다",
+        "note": "동사는 뒤(-pound)에 강세"
+      }
     ],
     "tips": [
       "연음 처리: 'comes to an end'와 'adds up to'는 끊지 말고 자연스럽게 이어서 읽으세요.",
