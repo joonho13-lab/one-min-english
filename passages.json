@@ -1,5 +1,63 @@
 [
   {
+    "category": "Travel",
+    "title": "The Hidden Value of Getting Lost",
+    "passage": [
+      "When exploring a brand new city, most travelers rely heavily on digital navigation apps to find the fastest routes. However, rigidly following a glowing screen can sometimes prevent you from truly experiencing your destination. When your eyes are constantly glued to a smartphone, you tend to overlook the spontaneous details that give a neighborhood its unique character.",
+      "Allowing yourself to wander off the beaten path without a strict itinerary often leads to unexpected discoveries. You might stumble upon a quiet local café filled with residents rather than tourists, or uncover a hidden courtyard tucked away behind historic buildings. These unplanned moments usually transform into the most memorable highlights of any journey, offering a genuine glimpse into daily local life.",
+      "While planning is certainly essential for logistics, leaving room for a little serendipity enriches your overall travel experience. Next time you travel, try putting your phone away for an hour and let your curiosity guide your footsteps instead. You will likely find that getting lost is actually one of the best ways to truly find where you are."
+    ],
+    "translation": [
+      "새로운 도시를 탐험할 때, 대부분의 여행자는 가장 빠른 경로를 찾기 위해 디지털 내비게이션 앱에 크게 의존합니다. 하지만 빛나는 화면을 융통성 없이 쫓다 보면 목적지를 진정으로 경험하는 것을 방해받을 수 있습니다. 시선이 끊임없이 스마트폰에 고정되어 있으면, 동네에 독특한 개성을 부여하는 자발적인 디테일들을 지나치기 쉽습니다.",
+      "엄격한 일정 없이 덜 알려진 길로 벗어나도록 자신을 허용하는 것은 종종 뜻밖의 발견으로 이 이어집니다. 관광객보다는 현지 주민들로 가득 찬 조용한 동네 카페를 우연히 발견하거나, 역사적인 건물 뒤편에 숨겨진 비밀스러운 안뜰을 찾아낼 수도 있습니다. 이러한 계획되지 않은 순간들은 대개 어떤 여행에서든 가장 기억에 남는 하이라이트로 바뀌어, 일상의 현지 삶을 진정으로 엿볼 수 있게 해줍니다.",
+      "계획이 물류와 일정 관리에 분명 필수적이긴 하지만, 우연한 행운을 위한 여지를 남겨두는 것은 전반적인 여행 경험을 풍부하게 만듭니다. 다음에 여행할 때, 한 시간 동안 휴대폰을 치워두고 대신 호기심이 여러분의 발걸음을 이끌도록 해보세요. 길을 잃는 것이야말로 실제로 자신이 어디에 있는지 진정으로 찾아내는 가장 좋은 방법 중 하나라는 것을 알게 될 것입니다."
+    ],
+    "vocab": [
+      {
+        "word": "rely heavily on",
+        "ipa": "/rɪˈlaɪ ˈhɛv.ɪ.li ɑn/",
+        "meaning": "~에 크게 의존하다",
+        "note": "rely와 heavily를 부드럽게 연음하여 발음합니다."
+      },
+      {
+        "word": "overlook",
+        "ipa": "/ˌoʊ.vɚˈlʊk/",
+        "meaning": "간과하다, 지나치다",
+        "note": "두 번째 음절 'look'에 강세를 줍니다."
+      },
+      {
+        "word": "spontaneous",
+        "ipa": "/ˌspɑnˈtān.i.əs/",
+        "meaning": "자발적인, 즉흥적인",
+        "note": "세 번째 음절 'ta-ne'에 강세가 위치합니다."
+      },
+      {
+        "word": "off the beaten path",
+        "ipa": "/ɔf ðə ˈbiː.tən pæθ/",
+        "meaning": "잘 알려지지 않은, 한적한",
+        "note": "beaten과 path를 또렷하게 발음합니다."
+      },
+      {
+        "word": "stumble upon",
+        "ipa": "/ˈstʌm.bəl əˈpɑn/",
+        "meaning": "우연히 발견하다",
+        "note": "stumble의 첫 음절에 강세를 두고 부드럽게 연결합니다."
+      },
+      {
+        "word": "serendipity",
+        "ipa": "/ˌser.ənˈdɪp.ə.t̬i/",
+        "meaning": "뜻밖의 행운, 우연한 발견",
+        "note": "네 번째 음절 'dip'에 강세를 줍니다."
+      }
+    ],
+    "tips": [
+      "접속부사(However, While 등) 뒤에서 아주 짧게 쉬어가며 전체적인 문장 구조를 명확하게 드러내세요.",
+      "감정을 담아 자연스럽게 읽기 위해 대조를 이루는 단어들(planned vs. unplanned, digital vs. local)에 가벼운 강세를 주어 말해보세요."
+    ],
+    "day": 4,
+    "date": "2026-12-29"
+  },
+  {
     "category": "Technology/AI",
     "title": "Collaborating with AI in the Modern Workplace",
     "passage": [
