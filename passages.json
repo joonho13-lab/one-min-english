@@ -1,5 +1,63 @@
 [
   {
+    "category": "Workplace",
+    "title": "Mastering the Art of the Follow-Up",
+    "passage": [
+      "In a fast-paced professional environment, securing a timely response is often the bottleneck of successful project execution. Whether you are waiting for feedback from a senior executive or approval from an external client, knowing how to follow up effectively without appearing pushy is a vital communication skill.",
+      "The secret lies in shifting your mindset from demanding an answer to offering genuine assistance. Instead of sending a blunt reminder asking if they received your previous email, frame your message around removing obstacles. For instance, asking whether they need any additional data to make a decision transforms your inquiry from an annoyance into a welcome support.",
+      "Furthermore, timing and clarity play crucial roles in maintaining professional momentum. Always specify the exact action required and suggest a flexible deadline rather than leaving the request open-ended. By combining patience with strategic phrasing, you can keep your projects moving forward while preserving strong, collaborative relationships with your colleagues."
+    ],
+    "translation": [
+      "빠르게 진행되는 업무 환경에서 적시의 답변을 확보하는 것은 종종 성공적인 프로젝트 실행의 병목 현상이 됩니다. 고위 임원의 피드백을 기다리든 외부 클라이언트의 승인을 기다리든, 강요하는 인상을 주지 않고 효과적으로 팔로업하는 방법을 아는 것은 필수적인 소통 기술입니다.",
+      "비결은 답변을 요구하는 것에서 진정한 도움을 제공하는 것으로 사고방식을 전환하는 데 있습니다. 이전 이메일을 받았는지 묻는 무뚝뚝한 독촉 메시지를 보내는 대신, 장애물을 제거하는 데 초점을 맞춰 메시지를 구성해 보세요. 예를 들어, 결정을 내리는 데 추가 데이터가 필요한지 묻는 것은 여러분의 문의를 성가신 일이 아닌 반가운 지원으로 탈바꿈시킵니다.",
+      "게다가 타이밍과 명확성은 업무의 추진력을 유지하는 데 중요한 역할을 합니다. 요청을 열어두는 것 대신 요구되는 정확한 조치를 항상 명시하고 유연한 마감일을 제안하세요. 인내심과 전략적 표현을 결합함으로써, 동료들과의 강하고 협력적인 관계를 유지하면서 프로젝트를 계속 전진시킬 수 있습니다."
+    ],
+    "vocab": [
+      {
+        "word": "bottleneck",
+        "ipa": "/ˈbɑːt.əl.nek/",
+        "meaning": "병목 현상, 좁은 통로",
+        "note": "첫 음절 'bot'에 강세를 강하게 줍니다."
+      },
+      {
+        "word": "pushy",
+        "ipa": "/ˈpʊʃ.i/",
+        "meaning": "밀어붙이는, 지나치게 적극적인",
+        "note": "상대방에게 부담을 주는 태도를 나타낼 때 씁니다."
+      },
+      {
+        "word": "frame",
+        "ipa": "/freɪm/",
+        "meaning": "(특정한 방식으로) 표현하다, 틀을 잡다",
+        "note": "의견이나 메시지의 방식을 바꿀 때 자주 쓰이는 동사입니다."
+      },
+      {
+        "word": "blunt",
+        "ipa": "/blʌnt/",
+        "meaning": "직설적인, 무뚝뚝한",
+        "note": "말투가 너무 솔직하거나 정중하지 못할 때 사용합니다."
+      },
+      {
+        "word": "open-ended",
+        "ipa": "/ˌoʊ.pənˈen.dɪd/",
+        "meaning": "결말이 나지 않은, 제한을 두지 않은",
+        "note": "양쪽에 강세가 있으며 마지막 'ded'를 부드럽게 발음합니다."
+      },
+      {
+        "word": "momentum",
+        "ipa": "/moʊˈmen.təm/",
+        "meaning": "추진력, 탄력",
+        "note": "두 번째 음절 'men'에 강세가 있습니다."
+      }
+    ],
+    "tips": [
+      "문장의 호흡을 길게 가져가지 말고, 쉼표(,)가 있는 곳에서 자연스럽게 끊어 읽으며 의미를 음미하세요.",
+      "핵심 명사와 동사(bottleneck, pushy, momentum 등)에 약간의 강세를 주어 말의 전달력을 높여보세요."
+    ],
+    "day": 6,
+    "date": "2026-12-31"
+  },
+  {
     "category": "Decision-making",
     "title": "Navigating the Paradox of Choice",
     "passage": [
