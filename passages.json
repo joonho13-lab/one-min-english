@@ -1,5 +1,63 @@
 [
   {
+    "category": "Health",
+    "title": "The Surprising Science of Afternoon Fatigue",
+    "passage": [
+      "Have you ever wondered why your brain suddenly shuts down right after lunch? This common afternoon slump is not merely a sign of a weak will or a heavy meal; it is deeply rooted in our internal biological clocks.",
+      "Known as the circadian dip, this temporary drop in alertness is a natural part of our daily rhythm. Our body temperature fluctuates throughout the day, and when it dips slightly in the mid-afternoon, our body naturally signals us to slow down and rest.",
+      "Instead of fighting this fatigue with another cup of coffee, which can disrupt your sleep later, try taking a brisk ten-minute walk or stepping into natural light. These simple actions can reset your internal clock and restore your focus naturally."
+    ],
+    "translation": [
+      "점심 식사 직후에 왜 갑자기 뇌가 멈추는 것 같은지 궁금해한 적이 있나요? 흔히 겪는 이 오후의 슬럼프는 단순한 의지 부족이나 과식의 신호가 아니라, 우리의 생체 시계에 깊이 뿌리박혀 있습니다.",
+      "일명 '일주기성 저하(circadian dip)'로 알려진 이 일시적인 각성도 저하는 우리의 일상 리듬에서 자연스러운 부분입니다. 체온은 하루 종일 오르내리는데, 오후 중반에 체온이 살짝 떨어질 때 우리 몸은 자연스럽게 속도를 줄이고 휴식하라는 신호를 보냅니다.",
+      "나중에 수면을 방해할 수 있는 커피를 또 한 잔 마시며 이 피로와 싸우는 대신, 가볍게 10분간 산책을 하거나 자연 햇빛 속으로 나가보세요. 이러한 간단한 행동들이 생체 시계를 재설정하고 자연스럽게 집중력을 회복시켜 줄 수 있습니다."
+    ],
+    "vocab": [
+      {
+        "word": "slump",
+        "ipa": "/slʌmp/",
+        "meaning": "부진, 급감",
+        "note": "'슬'에 강세를 주며 강하게 발음하세요."
+      },
+      {
+        "word": "rooted in",
+        "ipa": "/ˈruː.tɪd ɪn/",
+        "meaning": "~에 뿌리박고 있는, 기인하는",
+        "note": "연음(rooted in)을 부드럽게 이어 읽습니다."
+      },
+      {
+        "word": "circadian dip",
+        "ipa": "/sɝːˈkeɪ.di.ən dɪp/",
+        "meaning": "일주기성 저하 (생체 리듬에 따른 졸음)",
+        "note": "circadian의 '케이'에 주 강세가 있습니다."
+      },
+      {
+        "word": "fluctuate",
+        "ipa": "/ˈflʌk.tʃu.eɪt/",
+        "meaning": "변동하다, 오르내리다",
+        "note": "첫 음절 '플럭'에 강세를 둡니다."
+      },
+      {
+        "word": "disrupt",
+        "ipa": "/dɪsˈrʌpt/",
+        "meaning": "방해하다, 지장을 주다",
+        "note": "뒤쪽 '럽'에 강세를 두고 명확히 발음합니다."
+      },
+      {
+        "word": "brisk",
+        "ipa": "/brɪsk/",
+        "meaning": "활발한, 빠른",
+        "note": "짧고 선명하게 발음합니다."
+      }
+    ],
+    "tips": [
+      "문장 속 'circadian dip'이나 'fluctuate' 같은 핵심 학술/전문 어휘는 주변 단어보다 살짝 높고 강하게 읽어 의미를 강조하세요.",
+      "세 번째 문장(Instead of fighting...)에서는 쉼표(comma) 뒤에서 잠시 숨을 고르며 호흡을 정돈하고, 'natural light'와 'internal clock' 같은 대조 구절을 명확히 발음하세요."
+    ],
+    "day": 7,
+    "date": "2027-01-01"
+  },
+  {
     "category": "Workplace",
     "title": "Mastering the Art of the Follow-Up",
     "passage": [
