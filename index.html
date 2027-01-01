@@ -48,8 +48,18 @@
       display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 3px 8px;
       border-radius: 999px; background: var(--primary-bg); color: var(--primary); margin-bottom: 6px;
     }
-    .title { margin: 4px 0 12px; font-size: 1.25rem; line-height: 1.35; }
-    .passage p { margin: 0 0 12px; font-size: 1.05rem; line-height: 1.75; }
+    .title { margin: 4px 0 6px; font-size: 1.25rem; line-height: 1.35; }
+    .tap-hint { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; }
+    .passage p { margin: 0 0 12px; font-size: 1.06rem; line-height: 1.85; }
+    .tap-word {
+      cursor: pointer; border-radius: 4px; padding: 1px 1px; transition: background 0.15s;
+    }
+    .tap-word.in-vocab {
+      border-bottom: 1.5px dashed #93c5fd;
+    }
+    .tap-word:active, .tap-word.active-word {
+      background: #dbeafe; color: #1d4ed8;
+    }
     .translation {
       margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
       color: #334155; font-size: 0.95rem;
@@ -136,6 +146,61 @@
     .morph-pill .mi { font-family: monospace; font-size: 0.83rem; color: var(--primary); display: block; }
     .morph-arrow { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
 
+    /* 단어 팝업 (하단 시트) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 100;
+      display: flex; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .word-sheet {
+      width: 100%; max-width: 680px; background: #fff;
+      border-radius: 18px 18px 0 0; padding: 18px 18px 22px;
+      max-height: 80vh; overflow-y: auto;
+      box-shadow: 0 -6px 24px rgba(0,0,0,0.18);
+      animation: sheetUp 0.18s ease-out;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .sheet-word { font-size: 1.35rem; font-weight: 800; color: var(--text); }
+    .sheet-lemma { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-left: 6px; }
+    .sheet-close {
+      border: none; background: #f1f5f9; color: #475569; border-radius: 999px;
+      width: 32px; height: 32px; font-size: 1rem; padding: 0; flex-shrink: 0;
+    }
+    .sheet-pron-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0;
+    }
+    .sheet-ipa {
+      font-family: monospace; font-size: 1.02rem; font-weight: 700; color: var(--primary);
+      background: var(--primary-bg); padding: 4px 9px; border-radius: 8px;
+    }
+    .sheet-section { margin-top: 12px; }
+    .sheet-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .sheet-ko { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .sheet-pos-list { margin: 6px 0 0; padding: 0; list-style: none; font-size: 0.88rem; color: #334155; }
+    .sheet-pos-list li { margin-bottom: 4px; }
+    .pos-tag {
+      display: inline-block; font-size: 0.73rem; font-weight: 700; background: #e2e8f0;
+      color: #334155; padding: 1px 6px; border-radius: 5px; margin-right: 6px;
+    }
+    .sheet-en-def {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.86rem; color: #334155; margin-top: 10px;
+    }
+    .sheet-actions {
+      display: flex; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .sheet-actions button, .sheet-actions a {
+      flex: 1; text-align: center; text-decoration: none; font-size: 0.88rem; font-weight: 600;
+      padding: 10px 8px; border-radius: 10px; border: 1px solid var(--border); color: var(--text); background: #fff;
+    }
+    .sheet-actions button.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
     nav.bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       border-top: 1px solid var(--border); display: flex; height: 58px; z-index: 20;
@@ -177,6 +242,7 @@
       <div class="card">
         <span id="pCategory" class="badge"></span>
         <h2 id="pTitle" class="title">불러오는 중...</h2>
+        <p class="tap-hint">💡 모르는 단어를 탭하면 뜻과 발음 팝업이 열립니다.</p>
         <div id="pBody" class="passage"></div>
         <div id="pTrans" class="translation hidden"></div>
       </div>
@@ -244,9 +310,8 @@
         </div>
       </div>
 
-      <!-- 2-2. 어미·변형 발음 (신규!) -->
+      <!-- 2-2. 어미·변형 발음 -->
       <div id="pron-forms" class="hidden">
-        <!-- 규칙 어미 변화 가이드 -->
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
             <h3 style="margin: 0; font-size: 1rem;">📐 규칙 어미 발음 3법칙</h3>
@@ -322,7 +387,6 @@
           </div>
         </div>
 
-        <!-- 어미 끝소리 퀴즈 -->
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h3 style="margin: 0; font-size: 1rem;">🎯 끝소리 판별 퀴즈 (-ed / -s)</h3>
@@ -337,17 +401,14 @@
             <button id="endPlayBtn">🔊 듣기</button>
             <button id="endNextBtn" class="btn-primary">다음 ➔</button>
           </div>
-
           <div class="quiz-word-box">
             <div id="endQuizWord" class="quiz-word-main">worked</div>
             <div id="endQuizSub" class="quiz-word-sub">원형: work (일하다)</div>
           </div>
-
           <div id="endOptions" class="end-options"></div>
           <div id="endFeedback" class="feedback-box hidden"></div>
         </div>
 
-        <!-- 불규칙 및 발음 변형 단어 비교표 -->
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
             <h3 style="margin: 0; font-size: 1rem;">🔄 발음이 확 바뀌는 필수 변형 단어</h3>
@@ -425,6 +486,40 @@
     </div>
   </div>
 
+  <!-- 단어 사전 팝업 (하단 시트) -->
+  <div id="wordModal" class="modal-backdrop hidden">
+    <div class="word-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <div>
+          <span id="sheetWord" class="sheet-word"></span>
+          <span id="sheetLemma" class="sheet-lemma"></span>
+        </div>
+        <button id="sheetCloseBtn" class="sheet-close" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="sheet-pron-row">
+        <span id="sheetIpa" class="sheet-ipa">/.../</span>
+        <button id="sheetPlayBtn" class="btn-sm btn-primary">🔊 발음 듣기</button>
+        <button id="sheetSlowBtn" class="btn-sm">🐢 천천히</button>
+      </div>
+
+      <div id="sheetPhraseBox" class="rule-box hidden" style="margin-bottom:10px;"></div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">한국어 뜻</div>
+        <div id="sheetKoMain" class="sheet-ko">검색 중...</div>
+        <ul id="sheetPosList" class="sheet-pos-list"></ul>
+      </div>
+
+      <div id="sheetEnDef" class="sheet-en-def hidden"></div>
+
+      <div class="sheet-actions">
+        <button id="sheetSaveBtn" class="btn-primary">⭐ 단어장 저장</button>
+        <a id="sheetNaverLink" href="#" target="_blank" rel="noopener">📖 네이버 사전</a>
+      </div>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
     <button id="navStudy" class="active">📖 지문</button>
     <button id="navPron">🗣️ 발음 연습</button>
@@ -435,7 +530,317 @@
     let passages = [];
     let currentIdx = 0;
     let savedVocab = JSON.parse(localStorage.getItem("my_1min_vocab") || "[]");
+    let dictCache = JSON.parse(localStorage.getItem("my_1min_dict_cache") || "{}");
     let timerId = null, timeLeft = 60;
+    let activeWordSpan = null;
+    let currentLookup = null;
+    let currentAudioObj = null;
+
+    // ===== 유틸리티 =====
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function tokenizeText(text, vocabTokenSet) {
+      const safe = escapeHtml(text);
+      return safe.replace(/([A-Za-z]+(?:['’-][A-Za-z]+)*)/g, (match) => {
+        const key = match.toLowerCase().replace(/’/g, "'");
+        const inVocab = vocabTokenSet.has(key) ? " in-vocab" : "";
+        return `<span class="tap-word${inVocab}" data-word="${match}">${match}</span>`;
+      });
+    }
+
+    function getBaseCandidates(word) {
+      const w = word.toLowerCase().replace(/’/g, "'").replace(/'s$/, "");
+      const list = [w];
+      if (w.endsWith("ies") && w.length > 4) list.push(w.slice(0, -3) + "y");
+      if (w.endsWith("ied") && w.length > 4) list.push(w.slice(0, -3) + "y");
+      if (w.endsWith("es") && w.length > 3) list.push(w.slice(0, -2));
+      if (w.endsWith("s") && w.length > 3 && !w.endsWith("ss")) list.push(w.slice(0, -1));
+      if (w.endsWith("ing") && w.length > 5) {
+        const stem = w.slice(0, -3);
+        list.push(stem, stem + "e");
+        if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2]) list.push(stem.slice(0, -1));
+      }
+      if (w.endsWith("ed") && w.length > 4) {
+        const stem = w.slice(0, -2);
+        list.push(stem, w.slice(0, -1));
+        if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2]) list.push(stem.slice(0, -1));
+      }
+      return [...new Set(list)];
+    }
+
+    // ===== 단어 팝업 조회 (로컬 단어장 -> 캐시 -> 무료 사전/번역 API) =====
+    function findLocalVocab(tappedWord) {
+      const candidates = getBaseCandidates(tappedWord);
+      const curVocab = passages[currentIdx]?.vocab || [];
+      let exact = null;
+      let phraseMatch = null;
+
+      // 1) 현재 지문 vocab에서 단일어 및 숙어 매칭
+      for (const v of curVocab) {
+        const vw = v.word.toLowerCase().trim();
+        if (candidates.includes(vw)) { exact = v; break; }
+        const parts = vw.split(/\s+/);
+        if (parts.length > 1 && parts.some(p => candidates.includes(p))) {
+          phraseMatch = v;
+        }
+      }
+      // 2) 전체 지문 및 내 단어장에서 단일어 매칭
+      if (!exact) {
+        const allVocab = [...savedVocab, ...passages.flatMap(p => p.vocab || [])];
+        for (const v of allVocab) {
+          if (candidates.includes(v.word.toLowerCase().trim())) { exact = v; break; }
+        }
+      }
+      return { exact, phraseMatch };
+    }
+
+    async function fetchDictionaryApi(word) {
+      const candidates = getBaseCandidates(word);
+      for (const cand of candidates) {
+        try {
+          const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cand)}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const entry = data[0];
+          if (!entry) continue;
+          let ipa = entry.phonetic || "";
+          let audio = "";
+          if (Array.isArray(entry.phonetics)) {
+            const usPhon = entry.phonetics.find(p => p.audio && p.audio.includes("-us")) || entry.phonetics.find(p => p.audio);
+            if (usPhon?.audio) audio = usPhon.audio.startsWith("//") ? "https:" + usPhon.audio : usPhon.audio;
+            if (!ipa) {
+              const txtPhon = entry.phonetics.find(p => p.text);
+              if (txtPhon?.text) ipa = txtPhon.text;
+            }
+          }
+          const meanings = (entry.meanings || []).slice(0, 2).map(m => ({
+            pos: m.partOfSpeech,
+            def: m.definitions?.[0]?.definition || "",
+            ex: m.definitions?.[0]?.example || ""
+          })).filter(m => m.def);
+          return { lemma: cand, ipa, audio, enMeanings: meanings };
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function fetchKoreanMeaning(word) {
+      const POS_KO = { noun: "명사", verb: "동사", adjective: "형용사", adverb: "부사", preposition: "전치사", conjunction: "접속사", pronoun: "대명사", interjection: "감탄사" };
+      // 1차: Google Translate 무료 엔드포인트 (품사별 사전 뜻 포함)
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&dt=bd&q=${encodeURIComponent(word)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const primary = Array.isArray(data[0]) ? data[0].map(x => x[0]).join("").trim() : "";
+          const posItems = [];
+          if (Array.isArray(data[1])) {
+            for (const grp of data[1].slice(0, 3)) {
+              const pos = POS_KO[grp[0]] || grp[0];
+              const terms = Array.isArray(grp[1]) ? grp[1].slice(0, 4).join(", ") : "";
+              if (terms) posItems.push({ pos, terms });
+            }
+          }
+          if (primary || posItems.length) return { primary: primary || posItems[0].terms, posItems };
+        }
+      } catch (e) {}
+
+      // 2차 폴백: MyMemory 무료 번역 API
+      try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ko`);
+        if (res.ok) {
+          const data = await res.json();
+          const txt = data?.responseData?.translatedText || "";
+          if (txt && txt.toLowerCase() !== word.toLowerCase()) return { primary: txt, posItems: [] };
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    function updateSheetSaveButton() {
+      if (!currentLookup) return;
+      const btn = document.getElementById("sheetSaveBtn");
+      const targetWord = currentLookup.saveWord || currentLookup.word;
+      const exists = savedVocab.some(s => s.word.toLowerCase() === targetWord.toLowerCase());
+      btn.textContent = exists ? "✅ 내 단어장에 저장됨" : "⭐ 단어장 저장";
+      btn.classList.toggle("btn-primary", !exists);
+    }
+
+    async function openWordPopup(rawWord, spanEl) {
+      if (activeWordSpan) activeWordSpan.classList.remove("active-word");
+      activeWordSpan = spanEl || null;
+      if (activeWordSpan) activeWordSpan.classList.add("active-word");
+
+      const word = rawWord.replace(/’/g, "'").replace(/^['-]+|['-]+$/g, "");
+      if (!word) return;
+      const key = word.toLowerCase();
+
+      const modal = document.getElementById("wordModal");
+      document.getElementById("sheetWord").textContent = word;
+      document.getElementById("sheetLemma").textContent = "";
+      document.getElementById("sheetIpa").textContent = "발음 조회 중...";
+      document.getElementById("sheetKoMain").textContent = "뜻을 불러오는 중...";
+      document.getElementById("sheetPosList").innerHTML = "";
+      document.getElementById("sheetEnDef").classList.add("hidden");
+      document.getElementById("sheetPhraseBox").classList.add("hidden");
+      document.getElementById("sheetNaverLink").href = `https://en.dict.naver.com/#/search?query=${encodeURIComponent(word)}`;
+
+      currentLookup = { word, saveWord: word, ipa: "", meaning: "", note: "", audio: "" };
+      updateSheetSaveButton();
+      modal.classList.remove("hidden");
+
+      // 1) 로컬 지문/단어장 확인
+      const { exact, phraseMatch } = findLocalVocab(word);
+      if (phraseMatch) {
+        const pb = document.getElementById("sheetPhraseBox");
+        pb.innerHTML = `<strong>📌 이 지문의 핵심 표현</strong><br /><strong>${escapeHtml(phraseMatch.word)}</strong> <span style="font-family:monospace;color:var(--primary);">${escapeHtml(phraseMatch.ipa)}</span><br />${escapeHtml(phraseMatch.meaning)}${phraseMatch.note ? `<div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">💡 ${escapeHtml(phraseMatch.note)}</div>` : ""}`;
+        pb.classList.remove("hidden");
+      }
+
+      if (exact) {
+        currentLookup = {
+          word,
+          saveWord: exact.word,
+          ipa: exact.ipa || "",
+          meaning: exact.meaning || "",
+          note: exact.note || "",
+          audio: ""
+        };
+        document.getElementById("sheetIpa").textContent = exact.ipa || "음성 듣기 지원";
+        document.getElementById("sheetKoMain").textContent = exact.meaning;
+        if (exact.note) {
+          document.getElementById("sheetPosList").innerHTML = `<li><span class="pos-tag">학습 팁</span>${escapeHtml(exact.note)}</li>`;
+        }
+        updateSheetSaveButton();
+        // 온라인이라면 영영 풀이만 조용히 보강
+        fetchDictionaryApi(word).then(dict => {
+          if (!dict || currentLookup?.word !== word) return;
+          if (dict.audio) currentLookup.audio = dict.audio;
+          if (dict.enMeanings?.length) renderEnDef(dict.enMeanings);
+        });
+        return;
+      }
+
+      // 2) 로컬 캐시 확인
+      if (dictCache[key]) {
+        applyOnlineResult(word, dictCache[key]);
+        return;
+      }
+
+      // 3) 온라인 무료 사전 + 번역 동시 조회
+      const [dictRes, koRes] = await Promise.all([
+        fetchDictionaryApi(word),
+        fetchKoreanMeaning(word)
+      ]);
+
+      // 팝업이 이미 다른 단어로 바뀌었으면 무시
+      if (!currentLookup || currentLookup.word !== word) return;
+
+      const combined = {
+        lemma: dictRes?.lemma && dictRes.lemma !== key ? dictRes.lemma : "",
+        ipa: dictRes?.ipa || "",
+        audio: dictRes?.audio || "",
+        enMeanings: dictRes?.enMeanings || [],
+        koPrimary: koRes?.primary || "",
+        koPos: koRes?.posItems || []
+      };
+
+      if (combined.koPrimary || combined.ipa || combined.enMeanings.length) {
+        dictCache[key] = combined;
+        try {
+          const keys = Object.keys(dictCache);
+          if (keys.length > 300) delete dictCache[keys[0]];
+          localStorage.setItem("my_1min_dict_cache", JSON.stringify(dictCache));
+        } catch (e) {}
+      }
+      applyOnlineResult(word, combined);
+    }
+
+    function renderEnDef(enMeanings) {
+      const box = document.getElementById("sheetEnDef");
+      if (!enMeanings || !enMeanings.length) { box.classList.add("hidden"); return; }
+      box.innerHTML = `<div class="sheet-label">영영 풀이</div>` + enMeanings.map(m =>
+        `<div style="margin-bottom:5px;"><span class="pos-tag">${escapeHtml(m.pos)}</span>${escapeHtml(m.def)}${m.ex ? `<div style="color:var(--muted);font-style:italic;margin-top:2px;">"${escapeHtml(m.ex)}"</div>` : ""}</div>`
+      ).join("");
+      box.classList.remove("hidden");
+    }
+
+    function applyOnlineResult(word, info) {
+      const lemma = info.lemma || "";
+      document.getElementById("sheetLemma").textContent = lemma ? `← ${lemma}` : "";
+      document.getElementById("sheetIpa").textContent = info.ipa || "발음 기호 없음 (TTS 가능)";
+
+      const mainKo = info.koPrimary || (navigator.onLine ? "뜻을 찾지 못했습니다. 아래 네이버 사전을 확인해 주세요." : "오프라인 상태입니다. 인터넷 연결 후 조회하거나 지문 단어장을 확인하세요.");
+      document.getElementById("sheetKoMain").textContent = mainKo;
+
+      const posEl = document.getElementById("sheetPosList");
+      posEl.innerHTML = (info.koPos || []).map(p =>
+        `<li><span class="pos-tag">${escapeHtml(p.pos)}</span>${escapeHtml(p.terms)}</li>`
+      ).join("");
+
+      renderEnDef(info.enMeanings);
+
+      currentLookup = {
+        word,
+        saveWord: lemma || word,
+        ipa: info.ipa || "",
+        meaning: info.koPrimary || (info.enMeanings?.[0]?.def || ""),
+        note: info.koPos?.[0] ? `${info.koPos[0].pos}: ${info.koPos[0].terms}` : "지문에서 검색해 저장",
+        audio: info.audio || ""
+      };
+      updateSheetSaveButton();
+    }
+
+    function closeWordPopup() {
+      document.getElementById("wordModal").classList.add("hidden");
+      if (activeWordSpan) { activeWordSpan.classList.remove("active-word"); activeWordSpan = null; }
+      if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
+    }
+
+    document.getElementById("sheetCloseBtn").onclick = closeWordPopup;
+    document.getElementById("wordModal").onclick = (e) => {
+      if (e.target.id === "wordModal") closeWordPopup();
+    };
+    document.getElementById("sheetPlayBtn").onclick = () => {
+      if (!currentLookup) return;
+      if (currentLookup.audio) {
+        try {
+          if (currentAudioObj) currentAudioObj.pause();
+          currentAudioObj = new Audio(currentLookup.audio);
+          currentAudioObj.play().catch(() => speakText(currentLookup.word, 0.9));
+          return;
+        } catch (e) {}
+      }
+      speakText(currentLookup.word, 0.9);
+    };
+    document.getElementById("sheetSlowBtn").onclick = () => {
+      if (currentLookup) speakText(currentLookup.word, 0.7);
+    };
+    document.getElementById("sheetSaveBtn").onclick = () => {
+      if (!currentLookup || !currentLookup.meaning) return;
+      toggleSave({
+        word: currentLookup.saveWord || currentLookup.word,
+        ipa: currentLookup.ipa || "",
+        meaning: currentLookup.meaning,
+        note: currentLookup.note || ""
+      });
+      updateSheetSaveButton();
+    };
+
+    // 지문·제목 클릭 위임
+    function handlePassageWordClick(e) {
+      const span = e.target.closest(".tap-word");
+      if (span && span.dataset.word) openWordPopup(span.dataset.word, span);
+    }
+    document.getElementById("pBody").addEventListener("click", handlePassageWordClick);
+    document.getElementById("pTitle").addEventListener("click", handlePassageWordClick);
 
     // ===== 발음 학습 데이터 =====
     const IPA_DATA = {
@@ -463,7 +868,6 @@
       ]
     };
 
-    // -ed / -s 끝소리 퀴즈 문제 은행
     const ENDING_QUIZ = [
       { word: "worked", base: "work (일하다)", type: "ed", ans: "/t/", ipa: "/wɜːrkt/", reason: "끝소리 /k/가 무성음이므로 /t/로 끝나며 음절이 늘어나지 않습니다." },
       { word: "stopped", base: "stop (멈추다)", type: "ed", ans: "/t/", ipa: "/stɑːpt/", reason: "끝소리 /p/가 무성음이므로 '스탑트'(/t/)로 짧게 닫습니다." },
@@ -478,7 +882,6 @@
       { word: "needed", base: "need (필요하다)", type: "ed", ans: "/ɪd/", ipa: "/ˈniː.dɪd/", reason: "원형이 /d/로 끝나므로 음절이 1개 늘어나 /ɪd/로 읽습니다." },
       { word: "decided", base: "decide (결정하다)", type: "ed", ans: "/ɪd/", ipa: "/dɪˈsaɪ.dɪd/", reason: "철자는 e로 끝나지만 실제 끝소리가 /d/이므로 /ɪd/로 읽습니다." },
       { word: "started", base: "start (시작하다)", type: "ed", ans: "/ɪd/", ipa: "/ˈstɑːr.tɪd/", reason: "원형이 /t/로 끝나므로 /ɪd/로 음절을 붙여 발음합니다." },
-
       { word: "books", base: "book (책)", type: "s", ans: "/s/", ipa: "/bʊks/", reason: "끝소리 /k/가 무성음이므로 /s/로 발음합니다." },
       { word: "cups", base: "cup (컵)", type: "s", ans: "/s/", ipa: "/kʌps/", reason: "끝소리 /p/가 무성음이므로 /s/로 발음합니다." },
       { word: "cats", base: "cat (고양이)", type: "s", ans: "/s/", ipa: "/kæts/", reason: "끝소리 /t/가 무성음이므로 /s/로 발음합니다." },
@@ -494,7 +897,6 @@
       { word: "dishes", base: "dish (접시)", type: "s", ans: "/ɪz/", ipa: "/ˈdɪʃ.ɪz/", reason: "치찰음 /ʃ/ 뒤이므로 /ɪz/로 발음합니다." }
     ];
 
-    // 불규칙·발음 변화 단어 비교표
     const MORPH_DATA = {
       past: [
         { bW: "read", bI: "/riːd/", cW: "read", cI: "/red/", note: "철자는 똑같지만 과거형·과거분사는 색깔 red처럼 /red/로 발음!" },
@@ -526,7 +928,7 @@
         { bW: "nation", bI: "/ˈneɪ.ʃən/", cW: "national", cI: "/ˈnæʃ.ə.nəl/", note: "-al이 붙으면서 긴 /eɪ/(네이션)가 짧은 /æ/(내셔널)로 바뀝니다." },
         { bW: "decide", bI: "/dɪˈsaɪd/", cW: "decision", cI: "/dɪˈsɪʒ.ən/", note: "/aɪ/ → /ɪ/, /d/ → /ʒ/로 모음과 자음이 동시에 바뀝니다." },
         { bW: "photograph", bI: "/ˈfoʊ.tə.ɡræf/", cW: "photography", cI: "/fəˈtɑː.ɡrə.fi/", note: "강세가 1음절에서 2음절로 이동하며 나머지 모음이 슈와(/ə/)로 약화됩니다." },
-        { bW: "record (명)", bI: "/ˈrek.ərd/", cW: "record (동)", cI: "/rɪˈkɔːrd/", note: "명사는 앞 음절 강세('레커드'), 동사는 뒤 음절 강세('리코드').", bSpeak: "record", cSpeak: "to record" },
+        { bW: "record (명)", bI: "/ˈrek.ərd/", cW: "record (동)", cI: "/rɪˈkɔːrd/", note: "명사는 앞 음절 강세('레커드'), 동사는 뒤 음절 강세('리코드').", bSpeak: "a record", cSpeak: "to record" },
         { bW: "present (명)", bI: "/ˈprez.ənt/", cW: "present (동)", cI: "/prɪˈzent/", note: "명사 '선물·현재'는 앞 강세, 동사 '발표하다'는 뒤 강세.", bSpeak: "a present", cSpeak: "to present" },
         { bW: "compound (명)", bI: "/ˈkɑːm.paʊnd/", cW: "compound (동)", cI: "/kəmˈpaʊnd/", note: "명사 '화합물'은 앞 강세, 동사 '복리로 쌓이다'는 뒤 강세.", bSpeak: "a compound", cSpeak: "to compound" }
       ]
@@ -621,7 +1023,7 @@
     function populateSelect() {
       const sel = document.getElementById("passageSelect");
       sel.innerHTML = passages.map((p, i) =>
-        `<option value="${i}">Day ${p.day} (${p.date}) - ${p.title}</option>`
+        `<option value="${i}">Day ${p.day} (${p.date}) - ${escapeHtml(p.title)}</option>`
       ).join("");
       sel.onchange = () => { stopTTS(); resetTimer(); renderPassage(Number(sel.value)); };
     }
@@ -629,23 +1031,30 @@
     function renderPassage(idx) {
       currentIdx = idx;
       const p = passages[idx];
+      const vocabTokenSet = new Set();
+      (p.vocab || []).forEach(v => {
+        v.word.toLowerCase().split(/\s+/).forEach(tok => {
+          if (tok.length > 2) vocabTokenSet.add(tok);
+        });
+      });
+
       document.getElementById("pCategory").textContent = p.category || "Reading";
-      document.getElementById("pTitle").textContent = p.title;
-      document.getElementById("pBody").innerHTML = p.passage.map(t => `<p>${t}</p>`).join("");
-      document.getElementById("pTrans").innerHTML = p.translation.map(t => `<p>${t}</p>`).join("");
+      document.getElementById("pTitle").innerHTML = tokenizeText(p.title, vocabTokenSet);
+      document.getElementById("pBody").innerHTML = p.passage.map(t => `<p>${tokenizeText(t, vocabTokenSet)}</p>`).join("");
+      document.getElementById("pTrans").innerHTML = p.translation.map(t => `<p>${escapeHtml(t)}</p>`).join("");
       document.getElementById("pTrans").classList.add("hidden");
       document.getElementById("toggleTransBtn").textContent = "해석 보기";
 
       const vList = document.getElementById("vocabList");
       vList.innerHTML = p.vocab.map((v, i) => {
-        const isSaved = savedVocab.some(s => s.word === v.word);
+        const isSaved = savedVocab.some(s => s.word.toLowerCase() === v.word.toLowerCase());
         return `
           <div class="vocab-item">
             <div style="flex:1;">
-              <span class="vocab-word">${v.word}</span>
-              <span class="vocab-ipa">${v.ipa}</span>
-              <div class="vocab-meaning">${v.meaning}</div>
-              ${v.note ? `<div class="vocab-note">💡 ${v.note}</div>` : ""}
+              <span class="vocab-word">${escapeHtml(v.word)}</span>
+              <span class="vocab-ipa">${escapeHtml(v.ipa)}</span>
+              <div class="vocab-meaning">${escapeHtml(v.meaning)}</div>
+              ${v.note ? `<div class="vocab-note">💡 ${escapeHtml(v.note)}</div>` : ""}
             </div>
             <div style="display:flex; align-items:center;">
               <button class="icon-btn" onclick="speakVocabFromPassage(${i})" title="발음 듣기">🔊</button>
@@ -654,7 +1063,7 @@
           </div>`;
       }).join("");
 
-      document.getElementById("tipsList").innerHTML = (p.tips || []).map(t => `<li>${t}</li>`).join("");
+      document.getElementById("tipsList").innerHTML = (p.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join("");
       populateSpeakSentences();
     }
 
@@ -664,7 +1073,7 @@
     function removeSavedVocab(i) { const v = savedVocab[i]; if (v) toggleSave(v); }
 
     function toggleSave(v) {
-      const idx = savedVocab.findIndex(s => s.word === v.word);
+      const idx = savedVocab.findIndex(s => s.word.toLowerCase() === v.word.toLowerCase());
       if (idx >= 0) savedVocab.splice(idx, 1);
       else savedVocab.unshift(v);
       localStorage.setItem("my_1min_vocab", JSON.stringify(savedVocab));
@@ -677,15 +1086,16 @@
       document.getElementById("savedCount").textContent = savedVocab.length;
       const box = document.getElementById("myVocabList");
       if (!savedVocab.length) {
-        box.innerHTML = `<p style="color:var(--muted); text-align:center; margin:12px 0;">별표(★)를 눌러 단어를 저장해 보세요.</p>`;
+        box.innerHTML = `<p style="color:var(--muted); text-align:center; margin:12px 0;">별표(★)를 누르거나 지문에서 단어를 탭해 저장해 보세요.</p>`;
         return;
       }
       box.innerHTML = savedVocab.map((v, i) => `
         <div class="vocab-item">
           <div style="flex:1;">
-            <span class="vocab-word">${v.word}</span>
-            <span class="vocab-ipa">${v.ipa}</span>
-            <div class="vocab-meaning ${hide ? "blur-text" : ""}" onclick="this.classList.toggle('revealed')">${v.meaning}</div>
+            <span class="vocab-word">${escapeHtml(v.word)}</span>
+            <span class="vocab-ipa">${escapeHtml(v.ipa || "")}</span>
+            <div class="vocab-meaning ${hide ? "blur-text" : ""}" onclick="this.classList.toggle('revealed')">${escapeHtml(v.meaning)}</div>
+            ${v.note ? `<div class="vocab-note">💡 ${escapeHtml(v.note)}</div>` : ""}
           </div>
           <div style="display:flex; align-items:center;">
             <button class="icon-btn" onclick="speakSavedVocab(${i})" title="발음 듣기">🔊</button>
@@ -768,7 +1178,6 @@
       document.getElementById("rulePanelEd").classList.add("hidden");
     };
 
-    // -ed / -s 끝소리 퀴즈
     let currentEndItem = null, endAnswered = false, endCorrectCnt = 0, endTotalCnt = 0;
 
     function loadNextEnding() {
@@ -789,8 +1198,7 @@
         ? [{ v: "/t/", sub: "무성음 뒤" }, { v: "/d/", sub: "유성·모음 뒤" }, { v: "/ɪd/", sub: "t/d 뒤(음절+)" }]
         : [{ v: "/s/", sub: "무성음 뒤" }, { v: "/z/", sub: "유성·모음 뒤" }, { v: "/ɪz/", sub: "치찰음(음절+)" }];
 
-      const optWrap = document.getElementById("endOptions");
-      optWrap.innerHTML = choices.map((c, idx) =>
+      document.getElementById("endOptions").innerHTML = choices.map(c =>
         `<button class="pair-opt" data-val="${c.v}" onclick="answerEnding('${c.v}', this)"><span class="w">${c.v}</span><span class="i" style="color:var(--muted);font-family:inherit;font-size:0.75rem;">${c.sub}</span></button>`
       ).join("");
     }
@@ -819,10 +1227,7 @@
     document.getElementById("endPlayBtn").onclick = () => { if (currentEndItem) speakText(currentEndItem.word, 0.85); };
     document.getElementById("endNextBtn").onclick = loadNextEnding;
 
-    // 불규칙·변형 단어 비교표
-    let currentMorphCat = "past";
     function renderMorphList(cat) {
-      currentMorphCat = cat;
       document.getElementById("morphBtnPast").classList.toggle("btn-primary", cat === "past");
       document.getElementById("morphBtnPlural").classList.toggle("btn-primary", cat === "plural");
       document.getElementById("morphBtnShift").classList.toggle("btn-primary", cat === "shift");
@@ -933,7 +1338,7 @@
         currentSpeakList = SPEAK_DRILLS;
       }
       sel.innerHTML = currentSpeakList.map((s, i) =>
-        `<option value="${i}">${i + 1}. ${s.text.slice(0, 42)}${s.text.length > 42 ? "..." : ""}</option>`
+        `<option value="${i}">${i + 1}. ${escapeHtml(s.text.slice(0, 42))}${s.text.length > 42 ? "..." : ""}</option>`
       ).join("");
       renderSpeakTarget();
     }
@@ -966,15 +1371,15 @@
       let matched = 0;
       const html = targetWords.map(w => {
         const clean = w.toLowerCase().replace(/[^a-z0-9']/g, "");
-        if (clean && spokenSet.has(clean)) { matched++; return `<span class="word-ok">${w}</span>`; }
-        return `<span class="word-miss">${w}</span>`;
+        if (clean && spokenSet.has(clean)) { matched++; return `<span class="word-ok">${escapeHtml(w)}</span>`; }
+        return `<span class="word-miss">${escapeHtml(w)}</span>`;
       }).join(" ");
       const pct = targetWords.length ? Math.round((matched / targetWords.length) * 100) : 0;
       const box = document.getElementById("micResultBox");
       box.innerHTML = `
         <div style="margin-bottom:6px;"><strong>일치율: ${pct}%</strong> (${matched}/${targetWords.length} 단어 인식)</div>
         <div style="margin-bottom:8px; line-height:1.8;">${html}</div>
-        <div style="font-size:0.83rem; color:var(--muted);">🎙️ 인식된 내용: "${spoken}"</div>
+        <div style="font-size:0.83rem; color:var(--muted);">🎙️ 인식된 내용: "${escapeHtml(spoken)}"</div>
       `;
       box.classList.remove("hidden");
     }
@@ -1027,6 +1432,7 @@
     // ===== 내비게이션 전환 =====
     function switchMainTab(tab) {
       stopTTS();
+      closeWordPopup();
       document.getElementById("tab-study").classList.toggle("hidden", tab !== "study");
       document.getElementById("tab-pron").classList.toggle("hidden", tab !== "pron");
       document.getElementById("tab-vocab").classList.toggle("hidden", tab !== "vocab");
