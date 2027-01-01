@@ -1,4 +1,4 @@
-const CACHE_NAME = "one-min-english-v3";
+const CACHE_NAME = "one-min-english-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -27,7 +27,9 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  // 지문 데이터는 항상 최신 우선(Network-First), 오프라인 시 캐시 사용
+  // 외부 사전·번역 API 요청은 서비스 워커를 거치지 않고 바로 네트워크로 전달
+  if (url.origin !== self.location.origin) return;
+
   if (url.pathname.endsWith("passages.json")) {
     event.respondWith(
       fetch(event.request)
@@ -43,7 +45,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // HTML 화면도 최신 우선(Network-First)
   if (event.request.mode === "navigate" || url.pathname.endsWith("index.html")) {
     event.respondWith(
       fetch(event.request)
@@ -59,7 +60,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 아이콘·매니페스트 등 정적 리소스는 캐시 우선
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
