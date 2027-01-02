@@ -81,6 +81,31 @@
     .tips ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.92rem; color: #334155; }
     .tips li { margin-bottom: 6px; }
 
+    /* 주요 문법 카드 스타일 */
+    .grammar-item {
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .grammar-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .grammar-head {
+      display: flex; align-items: center; gap: 7px; margin-bottom: 7px;
+    }
+    .grammar-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+      background: var(--primary); color: #fff; font-size: 0.74rem; font-weight: 700; flex-shrink: 0;
+    }
+    .grammar-point { font-weight: 700; font-size: 0.97rem; color: var(--text); }
+    .grammar-quote {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      background: #f8fafc; border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0;
+      padding: 8px 10px; font-size: 0.92rem; font-weight: 600; color: #1e293b; margin-bottom: 7px;
+    }
+    .grammar-exp { font-size: 0.9rem; color: #334155; line-height: 1.6; }
+    .grammar-pat {
+      margin-top: 6px; background: var(--primary-bg); color: #1e3a8a;
+      border-radius: 8px; padding: 7px 10px; font-size: 0.83rem; line-height: 1.5;
+    }
+
     /* 발음 연습 전용 스타일 */
     .sub-tabs { display: flex; gap: 5px; margin-bottom: 14px; }
     .sub-tabs button {
@@ -250,6 +275,11 @@
       <div class="card">
         <h3 style="margin: 0 0 8px; font-size: 1rem;">🔑 주요 단어 및 발음 기호</h3>
         <div id="vocabList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 8px; font-size: 1rem;">📘 지문의 주요 문법</h3>
+        <div id="grammarList"></div>
       </div>
 
       <div class="card tips">
@@ -574,14 +604,13 @@
       return [...new Set(list)];
     }
 
-    // ===== 단어 팝업 조회 (로컬 단어장 -> 캐시 -> 무료 사전/번역 API) =====
+    // ===== 단어 팝업 조회 =====
     function findLocalVocab(tappedWord) {
       const candidates = getBaseCandidates(tappedWord);
       const curVocab = passages[currentIdx]?.vocab || [];
       let exact = null;
       let phraseMatch = null;
 
-      // 1) 현재 지문 vocab에서 단일어 및 숙어 매칭
       for (const v of curVocab) {
         const vw = v.word.toLowerCase().trim();
         if (candidates.includes(vw)) { exact = v; break; }
@@ -590,7 +619,6 @@
           phraseMatch = v;
         }
       }
-      // 2) 전체 지문 및 내 단어장에서 단일어 매칭
       if (!exact) {
         const allVocab = [...savedVocab, ...passages.flatMap(p => p.vocab || [])];
         for (const v of allVocab) {
@@ -632,7 +660,6 @@
 
     async function fetchKoreanMeaning(word) {
       const POS_KO = { noun: "명사", verb: "동사", adjective: "형용사", adverb: "부사", preposition: "전치사", conjunction: "접속사", pronoun: "대명사", interjection: "감탄사" };
-      // 1차: Google Translate 무료 엔드포인트 (품사별 사전 뜻 포함)
       try {
         const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&dt=bd&q=${encodeURIComponent(word)}`;
         const res = await fetch(url);
@@ -651,7 +678,6 @@
         }
       } catch (e) {}
 
-      // 2차 폴백: MyMemory 무료 번역 API
       try {
         const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|ko`);
         if (res.ok) {
@@ -696,7 +722,6 @@
       updateSheetSaveButton();
       modal.classList.remove("hidden");
 
-      // 1) 로컬 지문/단어장 확인
       const { exact, phraseMatch } = findLocalVocab(word);
       if (phraseMatch) {
         const pb = document.getElementById("sheetPhraseBox");
@@ -719,7 +744,6 @@
           document.getElementById("sheetPosList").innerHTML = `<li><span class="pos-tag">학습 팁</span>${escapeHtml(exact.note)}</li>`;
         }
         updateSheetSaveButton();
-        // 온라인이라면 영영 풀이만 조용히 보강
         fetchDictionaryApi(word).then(dict => {
           if (!dict || currentLookup?.word !== word) return;
           if (dict.audio) currentLookup.audio = dict.audio;
@@ -728,19 +752,16 @@
         return;
       }
 
-      // 2) 로컬 캐시 확인
       if (dictCache[key]) {
         applyOnlineResult(word, dictCache[key]);
         return;
       }
 
-      // 3) 온라인 무료 사전 + 번역 동시 조회
       const [dictRes, koRes] = await Promise.all([
         fetchDictionaryApi(word),
         fetchKoreanMeaning(word)
       ]);
 
-      // 팝업이 이미 다른 단어로 바뀌었으면 무시
       if (!currentLookup || currentLookup.word !== word) return;
 
       const combined = {
@@ -834,7 +855,6 @@
       updateSheetSaveButton();
     };
 
-    // 지문·제목 클릭 위임
     function handlePassageWordClick(e) {
       const span = e.target.closest(".tap-word");
       if (span && span.dataset.word) openWordPopup(span.dataset.word, span);
@@ -1045,8 +1065,9 @@
       document.getElementById("pTrans").classList.add("hidden");
       document.getElementById("toggleTransBtn").textContent = "해석 보기";
 
+      // 주요 단어
       const vList = document.getElementById("vocabList");
-      vList.innerHTML = p.vocab.map((v, i) => {
+      vList.innerHTML = (p.vocab || []).map((v, i) => {
         const isSaved = savedVocab.some(s => s.word.toLowerCase() === v.word.toLowerCase());
         return `
           <div class="vocab-item">
@@ -1063,12 +1084,35 @@
           </div>`;
       }).join("");
 
+      // 지문의 주요 문법
+      const gList = document.getElementById("grammarList");
+      if (Array.isArray(p.grammar) && p.grammar.length > 0) {
+        gList.innerHTML = p.grammar.map((g, i) => `
+          <div class="grammar-item">
+            <div class="grammar-head">
+              <span class="grammar-num">${i + 1}</span>
+              <span class="grammar-point">${escapeHtml(g.point)}</span>
+            </div>
+            ${g.sentence ? `
+              <div class="grammar-quote">
+                <span>${escapeHtml(g.sentence)}</span>
+                <button class="icon-btn" onclick="speakGrammarSentence(${i})" title="문장 듣기" style="flex-shrink:0;padding:0 2px;">🔊</button>
+              </div>` : ""}
+            <div class="grammar-exp">${escapeHtml(g.explanation)}</div>
+            ${g.pattern ? `<div class="grammar-pat">🧩 <strong>공식·응용:</strong> ${escapeHtml(g.pattern)}</div>` : ""}
+          </div>
+        `).join("");
+      } else {
+        gList.innerHTML = `<p style="margin:4px 0; font-size:0.88rem; color:var(--muted);">이 지문은 문법 설명 기능 업데이트 전에 생성되었습니다. 새로 추가되는 지문부터 주요 문법 3~4개가 자동으로 표시됩니다.</p>`;
+      }
+
       document.getElementById("tipsList").innerHTML = (p.tips || []).map(t => `<li>${escapeHtml(t)}</li>`).join("");
       populateSpeakSentences();
     }
 
     function speakVocabFromPassage(i) { const v = passages[currentIdx]?.vocab[i]; if (v) speakText(v.word, 0.9); }
     function toggleSaveFromPassage(i) { const v = passages[currentIdx]?.vocab[i]; if (v) toggleSave(v); }
+    function speakGrammarSentence(i) { const g = passages[currentIdx]?.grammar?.[i]; if (g?.sentence) speakText(g.sentence, 0.9); }
     function speakSavedVocab(i) { const v = savedVocab[i]; if (v) speakText(v.word, 0.9); }
     function removeSavedVocab(i) { const v = savedVocab[i]; if (v) toggleSave(v); }
 
